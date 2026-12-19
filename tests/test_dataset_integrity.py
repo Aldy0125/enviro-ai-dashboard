@@ -59,6 +59,12 @@ class DatasetIntegrityTests(unittest.TestCase):
         errors = validate_dataframes(raw, clean, anomaly)
         self.assertTrue(any("unsupported category" in error for error in errors))
 
+    def test_rejects_missing_categorical_values(self):
+        raw, clean, anomaly = self.copies()
+        clean.loc[0, "air_quality"] = None
+        errors = validate_dataframes(raw, clean, anomaly)
+        self.assertTrue(any("air_quality contains an unsupported category" in error for error in errors))
+
     def test_rejects_anomaly_label_score_mismatch(self):
         raw, clean, anomaly = self.copies()
         anomaly.loc[0, "anomaly_label"] = (
