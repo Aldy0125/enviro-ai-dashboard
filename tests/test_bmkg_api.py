@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from main import BMKG_TIMEOUT_SECONDS, app, parse_gempa_xml
+from main import BMKG_TIMEOUT_SECONDS, GempaResponse, HealthResponse, app, parse_gempa_xml
 
 
 VALID_XML = b"""<?xml version="1.0"?>
@@ -32,6 +32,24 @@ VALID_XML = b"""<?xml version="1.0"?>
 class BmkgApiTests(unittest.TestCase):
     def setUp(self):
         self.client = TestClient(app)
+
+    def test_response_models_are_published_in_openapi(self):
+        schema = app.openapi()
+        self.assertIn("GempaResponse", schema["components"]["schemas"])
+        self.assertIn("GempaData", schema["components"]["schemas"])
+        self.assertIn("HealthResponse", schema["components"]["schemas"])
+
+    def test_response_models_validate_api_payloads(self):
+        health = self.client.get("/")
+        self.assertEqual(HealthResponse(**health.json()).status, "Online")
+
+        with patch(
+            "main.requests.get",
+            return_value=SimpleNamespace(content=VALID_XML, raise_for_status=lambda: None),
+        ):
+            response = self.client.get("/api/v1/gempa-realtime")
+        payload = GempaResponse(**response.json())
+        self.assertEqual(payload.data.magnitude, "4.8")
 
     def test_health_endpoint(self):
         response = self.client.get("/")
