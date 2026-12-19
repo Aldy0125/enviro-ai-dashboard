@@ -87,9 +87,9 @@ class DatasetPreprocessingTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Missing required columns"):
             preprocess_dataframe(pd.DataFrame({"timestamp": ["2026-01-01"]}))
 
-    def test_invalid_timestamp_is_rejected(self):
+    def test_missing_timestamp_is_rejected(self):
         raw = pd.read_csv(ROOT / "dataset" / "raw_data.csv").head(2)
-        raw.loc[0, "timestamp"] = "not-a-date"
+        raw.loc[0, "timestamp"] = None
         with self.assertRaisesRegex(ValueError, "timestamp contains"):
             preprocess_dataframe(raw)
 

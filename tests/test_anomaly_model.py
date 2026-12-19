@@ -46,6 +46,7 @@ class AnomalyModelTests(unittest.TestCase):
 
     def test_non_numeric_or_infinite_feature_is_rejected(self):
         invalid = self.dataframe.copy()
+        invalid["temperature"] = invalid["temperature"].astype(object)
         invalid.loc[0, "temperature"] = "unknown"
         with self.assertRaisesRegex(ValueError, "finite numeric values"):
             training.train_anomaly_model(invalid)

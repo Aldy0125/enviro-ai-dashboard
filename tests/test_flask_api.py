@@ -137,6 +137,7 @@ class FlaskDashboardApiTests(unittest.TestCase):
 
     def test_non_numeric_summary_data_returns_json_503(self):
         dataframe = pd.read_csv(self.anomaly_path)
+        dataframe["temperature"] = dataframe["temperature"].astype(object)
         dataframe.loc[0, "temperature"] = "not-a-number"
         dataframe.to_csv(self.anomaly_path, index=False)
         response = self.client.get("/api/summary")

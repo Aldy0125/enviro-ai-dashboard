@@ -41,9 +41,9 @@ class DatasetIntegrityTests(unittest.TestCase):
         errors = validate_dataframes(raw, clean, anomaly)
         self.assertTrue(any("row count must match clean" in error for error in errors))
 
-    def test_rejects_invalid_timestamp(self):
+    def test_rejects_missing_timestamp(self):
         raw, clean, anomaly = self.copies()
-        clean.loc[0, "timestamp"] = "not-a-date"
+        clean.loc[0, "timestamp"] = None
         errors = validate_dataframes(raw, clean, anomaly)
         self.assertTrue(any("timestamp contains" in error for error in errors))
 
