@@ -1,98 +1,184 @@
+"""Flask API for the Enviro AI environmental monitoring dashboard."""
+from __future__ import annotations
+
+import json
+import logging
+import os
+from pathlib import Path
+
+import pandas as pd
 from flask import Flask, jsonify
 from flask_cors import CORS
-import pandas as pd
-import os
 
-app = Flask(__name__)
-CORS(app)
+ROOT_DIR = Path(__file__).resolve().parents[1]
+RAW_DATA_PATH = ROOT_DIR / "dataset" / "raw_data.csv"
+CLEAN_DATA_PATH = ROOT_DIR / "dataset" / "clean_data.csv"
+ANOMALY_DATA_PATH = ROOT_DIR / "ai_model" / "anomaly_result.csv"
 
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+RAW_COLUMNS = {
+    "timestamp", "temperature", "humidity", "pm25", "co2", "light", "noise", "status"
+}
+CLEAN_COLUMNS = RAW_COLUMNS | {
+    "date", "hour", "air_quality", "environment_condition"
+}
+ANOMALY_COLUMNS = {
+    "timestamp", "temperature", "humidity", "pm25", "co2", "light", "noise",
+    "status", "air_quality", "environment_condition", "anomaly_label"
+}
+SUMMARY_NUMERIC_COLUMNS = ("temperature", "humidity", "pm25", "co2", "noise")
 
-RAW_DATA_PATH = os.path.join(BASE_DIR, "dataset", "raw_data.csv")
-CLEAN_DATA_PATH = os.path.join(BASE_DIR, "dataset", "clean_data.csv")
-ANOMALY_DATA_PATH = os.path.join(BASE_DIR, "ai_model", "anomaly_result.csv")
+
+class DatasetUnavailable(Exception):
+    """Raised when a dashboard dataset is missing, empty, or malformed."""
 
 
-@app.route("/")
-def home():
-    return jsonify({
-        "message": "Enviro AI Dashboard API is running",
-        "available_endpoints": [
-            "/api/data/raw",
-            "/api/data/clean",
-            "/api/summary",
-            "/api/anomaly",
-            "/api/visualization"
+def _default_cors_origins() -> list[str]:
+    configured = os.getenv(
+        "ENVIRO_CORS_ORIGINS",
+        "http://127.0.0.1:5500,http://localhost:5500",
+    )
+    return [origin.strip() for origin in configured.split(",") if origin.strip()]
+
+
+def create_app(test_config: dict | None = None) -> Flask:
+    app = Flask(__name__)
+    app.config.from_mapping(
+        RAW_DATA_PATH=str(RAW_DATA_PATH),
+        CLEAN_DATA_PATH=str(CLEAN_DATA_PATH),
+        ANOMALY_DATA_PATH=str(ANOMALY_DATA_PATH),
+        CORS_ORIGINS=_default_cors_origins(),
+    )
+    if test_config:
+        app.config.update(test_config)
+
+    CORS(app, resources={r"/api/*": {"origins": app.config["CORS_ORIGINS"]}})
+
+    def read_dataset(path_key: str, required_columns: set[str]) -> pd.DataFrame:
+        path = Path(app.config[path_key])
+        try:
+            dataframe = pd.read_csv(path)
+        except FileNotFoundError as exc:
+            app.logger.error("Dataset file is missing: %s", path.name)
+            raise DatasetUnavailable from exc
+        except (pd.errors.EmptyDataError, pd.errors.ParserError, UnicodeError) as exc:
+            app.logger.error("Dataset file is invalid: %s", path.name)
+            raise DatasetUnavailable from exc
+        except OSError as exc:
+            app.logger.error("Dataset file cannot be read: %s", path.name)
+            raise DatasetUnavailable from exc
+
+        if dataframe.empty:
+            app.logger.error("Dataset file has no records: %s", path.name)
+            raise DatasetUnavailable
+
+        missing = required_columns.difference(dataframe.columns)
+        if missing:
+            app.logger.error(
+                "Dataset schema mismatch in %s; missing columns: %s",
+                path.name,
+                ", ".join(sorted(missing)),
+            )
+            raise DatasetUnavailable
+        return dataframe
+
+    def records(dataframe: pd.DataFrame):
+        # Pandas JSON conversion maps NaN/NaT to JSON null and timestamps to ISO strings.
+        return json.loads(dataframe.to_json(orient="records", date_format="iso"))
+
+    @app.errorhandler(DatasetUnavailable)
+    def handle_dataset_unavailable(_error):
+        return jsonify({
+            "error": "dataset_unavailable",
+            "message": "The requested dataset is unavailable or does not match the expected schema.",
+        }), 503
+
+    @app.get("/")
+    def home():
+        return jsonify({
+            "message": "Enviro AI Dashboard API is running",
+            "available_endpoints": [
+                "/api/data/raw",
+                "/api/data/clean",
+                "/api/summary",
+                "/api/anomaly",
+                "/api/visualization",
+            ],
+        })
+
+    @app.get("/api/data/raw")
+    def get_raw_data():
+        dataframe = read_dataset("RAW_DATA_PATH", RAW_COLUMNS)
+        return jsonify(records(dataframe))
+
+    @app.get("/api/data/clean")
+    def get_clean_data():
+        dataframe = read_dataset("CLEAN_DATA_PATH", CLEAN_COLUMNS)
+        return jsonify(records(dataframe))
+
+    @app.get("/api/summary")
+    def get_summary():
+        dataframe = read_dataset(
+            "ANOMALY_DATA_PATH",
+            ANOMALY_COLUMNS | {"anomaly_label"},
+        )
+        for column in SUMMARY_NUMERIC_COLUMNS:
+            dataframe[column] = pd.to_numeric(dataframe[column], errors="coerce")
+            if dataframe[column].isna().any():
+                app.logger.error("Non-numeric values found in summary column: %s", column)
+                raise DatasetUnavailable
+
+        total_data = len(dataframe)
+        total_normal = int((dataframe["anomaly_label"] == "Normal").sum())
+        total_anomaly = int((dataframe["anomaly_label"] == "Anomaly").sum())
+
+        return jsonify({
+            "total_data": total_data,
+            "total_normal": total_normal,
+            "total_anomaly": total_anomaly,
+            "average_temperature": round(float(dataframe["temperature"].mean()), 2),
+            "average_humidity": round(float(dataframe["humidity"].mean()), 2),
+            "average_pm25": round(float(dataframe["pm25"].mean()), 2),
+            "average_co2": round(float(dataframe["co2"].mean()), 2),
+            "average_noise": round(float(dataframe["noise"].mean()), 2),
+            "max_temperature": round(float(dataframe["temperature"].max()), 2),
+            "max_pm25": round(float(dataframe["pm25"].max()), 2),
+            "max_co2": round(float(dataframe["co2"].max()), 2),
+        })
+
+    @app.get("/api/anomaly")
+    def get_anomaly_data():
+        dataframe = read_dataset("ANOMALY_DATA_PATH", ANOMALY_COLUMNS)
+        anomaly_dataframe = dataframe[dataframe["anomaly_label"] == "Anomaly"]
+        return jsonify(records(anomaly_dataframe))
+
+    @app.get("/api/visualization")
+    def get_visualization_data():
+        dataframe = read_dataset("ANOMALY_DATA_PATH", ANOMALY_COLUMNS)
+        selected_columns = [
+            "timestamp",
+            "temperature",
+            "humidity",
+            "pm25",
+            "co2",
+            "light",
+            "noise",
+            "status",
+            "air_quality",
+            "environment_condition",
+            "anomaly_label",
         ]
-    })
+        return jsonify(records(dataframe[selected_columns]))
+
+    return app
 
 
-@app.route("/api/data/raw")
-def get_raw_data():
-    df = pd.read_csv(RAW_DATA_PATH)
-    return jsonify(df.to_dict(orient="records"))
-
-
-@app.route("/api/data/clean")
-def get_clean_data():
-    df = pd.read_csv(CLEAN_DATA_PATH)
-    return jsonify(df.to_dict(orient="records"))
-
-
-@app.route("/api/summary")
-def get_summary():
-    df = pd.read_csv(ANOMALY_DATA_PATH)
-
-    total_data = len(df)
-    total_normal = len(df[df["anomaly_label"] == "Normal"])
-    total_anomaly = len(df[df["anomaly_label"] == "Anomaly"])
-
-    summary = {
-        "total_data": total_data,
-        "total_normal": total_normal,
-        "total_anomaly": total_anomaly,
-        "average_temperature": round(df["temperature"].mean(), 2),
-        "average_humidity": round(df["humidity"].mean(), 2),
-        "average_pm25": round(df["pm25"].mean(), 2),
-        "average_co2": round(df["co2"].mean(), 2),
-        "average_noise": round(df["noise"].mean(), 2),
-        "max_temperature": round(df["temperature"].max(), 2),
-        "max_pm25": round(df["pm25"].max(), 2),
-        "max_co2": round(df["co2"].max(), 2)
-    }
-
-    return jsonify(summary)
-
-
-@app.route("/api/anomaly")
-def get_anomaly_data():
-    df = pd.read_csv(ANOMALY_DATA_PATH)
-    anomaly_df = df[df["anomaly_label"] == "Anomaly"]
-    return jsonify(anomaly_df.to_dict(orient="records"))
-
-
-@app.route("/api/visualization")
-def get_visualization_data():
-    df = pd.read_csv(ANOMALY_DATA_PATH)
-
-    selected_columns = [
-        "timestamp",
-        "temperature",
-        "humidity",
-        "pm25",
-        "co2",
-        "light",
-        "noise",
-        "status",
-        "air_quality",
-        "environment_condition",
-        "anomaly_label"
-    ]
-
-    df = df[selected_columns]
-
-    return jsonify(df.to_dict(orient="records"))
+app = create_app()
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    logging.basicConfig(level=logging.INFO)
+    app.run(
+        host=os.getenv("FLASK_HOST", "127.0.0.1"),
+        port=int(os.getenv("FLASK_PORT", "5000")),
+        debug=os.getenv("FLASK_DEBUG", "0") == "1",
+    )
