@@ -84,6 +84,21 @@ body {
     padding: 12px 18px;
     border-radius: 999px;
     font-weight: bold;
+    white-space: nowrap;
+}
+
+.status-badge[data-state="loading"] {
+    background: rgba(255, 255, 255, 0.18);
+}
+
+.status-badge[data-state="connected"] {
+    background: rgba(220, 252, 231, 0.2);
+    color: #ecfdf5;
+}
+
+.status-badge[data-state="error"] {
+    background: rgba(254, 226, 226, 0.2);
+    color: #fff1f2;
 }
 
 .cards {
