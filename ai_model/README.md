@@ -1,0 +1,57 @@
+# Environmental anomaly detection
+
+The model uses scikit-learn Isolation Forest to label unusual environmental sensor records.
+
+## Training
+
+Run from the repository root:
+
+```sh
+python ai_model/train_anomaly_model.py
+```
+
+Optional parameters:
+
+```sh
+python ai_model/train_anomaly_model.py --contamination 0.05 --seed 42 --estimators 100
+```
+
+The script reads `dataset/clean_data.csv` and writes:
+- `ai_model/anomaly_result.csv`: the input records plus model score and label.
+- `ai_model/isolation_forest_model.pkl`: the fitted model artifact.
+
+All paths are resolved relative to the script, not the current working directory.
+
+## Features
+
+The model uses six numeric features:
+
+| Feature | Unit / interpretation |
+|---|---|
+| temperature | Degrees Celsius |
+| humidity | Relative humidity percentage |
+| pm25 | PM2.5 concentration |
+| co2 | CO2 concentration in ppm |
+| light | Light intensity |
+| noise | Noise level in dB |
+
+## Parameters
+
+- `contamination=0.05`: expected proportion of outliers; configurable in the range greater than 0 and at most 0.5.
+- `random_state=42`: makes training reproducible for the same data and scikit-learn version.
+- `n_estimators=100`: number of Isolation Forest trees.
+
+The model stores the raw Isolation Forest prediction in `anomaly_score` (`1` for normal and `-1` for anomaly) and maps it to `anomaly_label` (`Normal` or `Anomaly`).
+
+## Validation
+
+```sh
+python -m unittest tests.test_anomaly_model -v
+python scripts/validate_datasets.py
+```
+
+The training function rejects missing features, non-numeric or non-finite values, invalid contamination settings, and datasets with fewer than two rows.
+
+## Interpretation and limitations
+
+Isolation Forest identifies records that differ from the distribution of the supplied dataset. It does not diagnose pollution exposure, determine regulatory compliance, or prove that a sensor is faulty. The committed dataset is synthetic and contains intentionally injected anomalies; results must not be presented as real-world environmental measurements.
