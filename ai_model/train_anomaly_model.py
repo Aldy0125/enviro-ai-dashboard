@@ -39,7 +39,7 @@ def train_anomaly_model(
     if len(dataframe) < 2:
         raise ValueError("at least two records are required to train the model")
 
-    features = dataframe.loc[:, FEATURE_COLUMNS].apply(pd.to_numeric, errors="coerce")
+    features = dataframe.loc[:, list(FEATURE_COLUMNS)].apply(pd.to_numeric, errors="coerce")
     if features.isna().any().any() or not np.isfinite(features.to_numpy()).all():
         raise ValueError("model features must contain only finite numeric values")
 
