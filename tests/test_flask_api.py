@@ -1,0 +1,162 @@
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from backend.app import app as default_app, create_app
+
+
+class FlaskDashboardApiTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        self.raw_path = self.root / "raw.csv"
+        self.clean_path = self.root / "clean.csv"
+        self.anomaly_path = self.root / "anomaly.csv"
+
+        raw = pd.DataFrame([
+            {
+                "timestamp": "2026-01-01 00:00:00",
+                "temperature": 28.0,
+                "humidity": 70.0,
+                "pm25": 30.0,
+                "co2": 500.0,
+                "light": 400.0,
+                "noise": 50.0,
+                "status": "Good",
+            },
+            {
+                "timestamp": "2026-01-01 00:10:00",
+                "temperature": 40.0,
+                "humidity": 90.0,
+                "pm25": 120.0,
+                "co2": 1200.0,
+                "light": 350.0,
+                "noise": 85.0,
+                "status": "Poor",
+            },
+        ])
+        clean = raw.assign(
+            date=["2026-01-01", "2026-01-01"],
+            hour=[0, 0],
+            air_quality=["Good", "Poor"],
+            environment_condition=["Normal", "Unsafe"],
+        )
+        anomaly = clean.assign(anomaly_label=["Normal", "Anomaly"])
+        raw.to_csv(self.raw_path, index=False)
+        clean.to_csv(self.clean_path, index=False)
+        anomaly.to_csv(self.anomaly_path, index=False)
+
+        self.app = create_app({
+            "TESTING": True,
+            "RAW_DATA_PATH": str(self.raw_path),
+            "CLEAN_DATA_PATH": str(self.clean_path),
+            "ANOMALY_DATA_PATH": str(self.anomaly_path),
+            "CORS_ORIGINS": ["http://127.0.0.1:5500"],
+        })
+        self.client = self.app.test_client()
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def test_default_app_reads_committed_repository_datasets(self):
+        client = default_app.test_client()
+        summary = client.get("/api/summary")
+        raw = client.get("/api/data/raw")
+        clean = client.get("/api/data/clean")
+        self.assertEqual(summary.status_code, 200)
+        self.assertEqual(raw.status_code, 200)
+        self.assertEqual(clean.status_code, 200)
+        self.assertEqual(summary.get_json()["total_data"], 1000)
+        self.assertEqual(len(raw.get_json()), 1000)
+        self.assertEqual(len(clean.get_json()), 1000)
+
+    def test_health_endpoint_lists_dashboard_routes(self):
+        response = self.client.get("/")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("/api/summary", response.get_json()["available_endpoints"])
+
+    def test_raw_and_clean_data_endpoints_return_records(self):
+        raw = self.client.get("/api/data/raw")
+        clean = self.client.get("/api/data/clean")
+        self.assertEqual(raw.status_code, 200)
+        self.assertEqual(clean.status_code, 200)
+        self.assertEqual(len(raw.get_json()), 2)
+        self.assertIn("air_quality", clean.get_json()[0])
+
+    def test_summary_returns_expected_aggregates(self):
+        response = self.client.get("/api/summary")
+        self.assertEqual(response.status_code, 200)
+        summary = response.get_json()
+        self.assertEqual(summary["total_data"], 2)
+        self.assertEqual(summary["total_normal"], 1)
+        self.assertEqual(summary["total_anomaly"], 1)
+        self.assertEqual(summary["average_temperature"], 34.0)
+        self.assertEqual(summary["average_pm25"], 75.0)
+        self.assertEqual(summary["max_co2"], 1200.0)
+
+    def test_anomaly_endpoint_returns_only_anomalies(self):
+        response = self.client.get("/api/anomaly")
+        self.assertEqual(response.status_code, 200)
+        records = response.get_json()
+        self.assertEqual(len(records), 1)
+        self.assertEqual(records[0]["anomaly_label"], "Anomaly")
+
+    def test_visualization_endpoint_returns_dashboard_columns(self):
+        response = self.client.get("/api/visualization")
+        self.assertEqual(response.status_code, 200)
+        record = response.get_json()[0]
+        self.assertEqual(
+            set(record),
+            {
+                "timestamp", "temperature", "humidity", "pm25", "co2", "light",
+                "noise", "status", "air_quality", "environment_condition", "anomaly_label",
+            },
+        )
+
+    def test_missing_dataset_returns_json_503_instead_of_traceback(self):
+        self.app.config["RAW_DATA_PATH"] = str(self.root / "missing.csv")
+        response = self.client.get("/api/data/raw")
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.get_json()["error"], "dataset_unavailable")
+
+    def test_empty_dataset_returns_json_503(self):
+        self.raw_path.write_text("", encoding="utf-8")
+        response = self.client.get("/api/data/raw")
+        self.assertEqual(response.status_code, 503)
+
+    def test_schema_mismatch_returns_json_503(self):
+        pd.DataFrame([{"timestamp": "2026-01-01"}]).to_csv(self.raw_path, index=False)
+        response = self.client.get("/api/data/raw")
+        self.assertEqual(response.status_code, 503)
+
+    def test_non_numeric_summary_data_returns_json_503(self):
+        dataframe = pd.read_csv(self.anomaly_path)
+        dataframe["temperature"] = dataframe["temperature"].astype(object)
+        dataframe.loc[0, "temperature"] = "not-a-number"
+        dataframe.to_csv(self.anomaly_path, index=False)
+        response = self.client.get("/api/summary")
+        self.assertEqual(response.status_code, 503)
+
+    def test_cors_allows_configured_local_frontend_origin(self):
+        response = self.client.get(
+            "/api/summary",
+            headers={"Origin": "http://127.0.0.1:5500"},
+        )
+        self.assertEqual(response.headers.get("Access-Control-Allow-Origin"), "http://127.0.0.1:5500")
+
+    def test_cors_does_not_reflect_unconfigured_origin(self):
+        response = self.client.get(
+            "/api/summary",
+            headers={"Origin": "https://untrusted.example"},
+        )
+        self.assertIsNone(response.headers.get("Access-Control-Allow-Origin"))
+
+
+if __name__ == "__main__":
+    unittest.main()

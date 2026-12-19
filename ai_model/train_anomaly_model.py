@@ -1,50 +1,92 @@
+"""Train an Isolation Forest model for environmental anomaly detection."""
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+
+import joblib
+import numpy as np
 import pandas as pd
 from sklearn.ensemble import IsolationForest
-import joblib
-import os
 
-# Path file
-clean_data_path = "../dataset/clean_data.csv"
-output_data_path = "anomaly_result.csv"
-model_path = "isolation_forest_model.pkl"
+ROOT_DIR = Path(__file__).resolve().parents[1]
+CLEAN_DATA_PATH = ROOT_DIR / "dataset" / "clean_data.csv"
+OUTPUT_DATA_PATH = ROOT_DIR / "ai_model" / "anomaly_result.csv"
+MODEL_PATH = ROOT_DIR / "ai_model" / "isolation_forest_model.pkl"
 
-# Read clean dataset
-df = pd.read_csv(clean_data_path)
+FEATURE_COLUMNS = ("temperature", "humidity", "pm25", "co2", "light", "noise")
 
-# Features used for anomaly detection
-features = ["temperature", "humidity", "pm25", "co2", "light", "noise"]
 
-X = df[features]
+def train_anomaly_model(
+    dataframe: pd.DataFrame,
+    contamination: float = 0.05,
+    random_state: int = 42,
+    n_estimators: int = 100,
+) -> tuple[pd.DataFrame, IsolationForest]:
+    """Fit Isolation Forest and return an annotated copy plus the fitted model."""
+    if not 0 < contamination <= 0.5:
+        raise ValueError("contamination must be greater than 0 and at most 0.5")
+    if type(n_estimators) is not int or n_estimators < 1:
+        raise ValueError("n_estimators must be a positive integer")
+    if type(random_state) is not int:
+        raise ValueError("random_state must be an integer")
+    if not isinstance(dataframe, pd.DataFrame):
+        raise TypeError("dataframe must be a pandas DataFrame")
 
-# Create Isolation Forest model
-model = IsolationForest(
-    n_estimators=100,
-    contamination=0.05,
-    random_state=42
-)
+    missing_columns = set(FEATURE_COLUMNS).difference(dataframe.columns)
+    if missing_columns:
+        raise ValueError(f"Missing model features: {', '.join(sorted(missing_columns))}")
+    if len(dataframe) < 2:
+        raise ValueError("at least two records are required to train the model")
 
-# Train model and predict anomaly
-df["anomaly_score"] = model.fit_predict(X)
+    features = dataframe.loc[:, list(FEATURE_COLUMNS)].apply(pd.to_numeric, errors="coerce")
+    if features.isna().any().any() or not np.isfinite(features.to_numpy()).all():
+        raise ValueError("model features must contain only finite numeric values")
 
-# Convert result:
-# 1 = Normal, -1 = Anomaly
-df["anomaly_label"] = df["anomaly_score"].apply(
-    lambda x: "Anomaly" if x == -1 else "Normal"
-)
+    model = IsolationForest(
+        n_estimators=n_estimators,
+        contamination=contamination,
+        random_state=random_state,
+    )
+    predictions = model.fit_predict(features)
 
-# Save result and model
-df.to_csv(output_data_path, index=False)
-joblib.dump(model, model_path)
+    result = dataframe.copy()
+    result["anomaly_score"] = predictions
+    result["anomaly_label"] = np.where(predictions == -1, "Anomaly", "Normal")
+    return result, model
 
-# Summary
-total_data = len(df)
-total_anomaly = (df["anomaly_label"] == "Anomaly").sum()
-total_normal = (df["anomaly_label"] == "Normal").sum()
 
-print("Anomaly detection completed successfully.")
-print("Result file created:", output_data_path)
-print("Model file created:", model_path)
-print("Total data:", total_data)
-print("Normal data:", total_normal)
-print("Anomaly data:", total_anomaly)
-print(df[["timestamp", "temperature", "humidity", "pm25", "co2", "noise", "anomaly_label"]].head())
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--contamination", type=float, default=0.05)
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--estimators", type=int, default=100)
+    args = parser.parse_args()
+
+    dataframe = pd.read_csv(CLEAN_DATA_PATH)
+    result, model = train_anomaly_model(
+        dataframe,
+        contamination=args.contamination,
+        random_state=args.seed,
+        n_estimators=args.estimators,
+    )
+
+    OUTPUT_DATA_PATH.parent.mkdir(parents=True, exist_ok=True)
+    result.to_csv(OUTPUT_DATA_PATH, index=False)
+    joblib.dump(model, MODEL_PATH)
+
+    total_anomaly = int((result["anomaly_label"] == "Anomaly").sum())
+    total_normal = int((result["anomaly_label"] == "Normal").sum())
+
+    print("Anomaly detection completed successfully.")
+    print(f"Result file created: {OUTPUT_DATA_PATH}")
+    print(f"Model file created: {MODEL_PATH}")
+    print(f"Total data: {len(result)}")
+    print(f"Normal data: {total_normal}")
+    print(f"Anomaly data: {total_anomaly}")
+    print(result[["timestamp", "temperature", "humidity", "pm25", "co2", "noise", "anomaly_label"]].head())
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

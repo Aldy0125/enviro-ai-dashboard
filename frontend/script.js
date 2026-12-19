@@ -1,14 +1,28 @@
-const API_BASE_URL = "http://127.0.0.1:5000";
+const API_BASE_URL = window.ENVIRO_API_BASE_URL || "http://127.0.0.1:5000";
 
 let visualizationData = [];
 let tempHumidityChart;
 let airQualityChart;
 let anomalyChart;
 
+async function fetchJson(path) {
+    const response = await fetch(`${API_BASE_URL}${path}`);
+    if (!response.ok) {
+        throw new Error(`API request failed (${response.status}) for ${path}`);
+    }
+    return response.json();
+}
+
+function setApiStatus(state, message) {
+    const status = document.getElementById("apiStatus");
+    if (!status) return;
+    status.dataset.state = state;
+    status.textContent = message;
+}
+
 async function fetchSummary() {
     try {
-        const response = await fetch(`${API_BASE_URL}/api/summary`);
-        const summary = await response.json();
+        const summary = await fetchJson("/api/summary");
 
         document.getElementById("totalData").textContent = summary.total_data;
         document.getElementById("totalNormal").textContent = summary.total_normal;
@@ -20,24 +34,29 @@ async function fetchSummary() {
         document.getElementById("avgNoise").textContent = summary.average_noise;
 
         generateInsight(summary);
+        setApiStatus("connected", "API Connected");
     } catch (error) {
         console.error("Failed to fetch summary:", error);
+        setApiStatus("error", "API Unavailable");
+        document.getElementById("insightText").textContent =
+            "Environmental summary is unavailable. Check that the Flask API is running and the dataset is valid.";
     }
 }
 
 async function fetchVisualizationData() {
     try {
-        const response = await fetch(`${API_BASE_URL}/api/visualization`);
-        visualizationData = await response.json();
-
+        visualizationData = await fetchJson("/api/visualization");
         updateDashboard();
+        setApiStatus("connected", "API Connected");
     } catch (error) {
         console.error("Failed to fetch visualization data:", error);
+        setApiStatus("error", "API Unavailable");
+        document.getElementById("dataTable").replaceChildren();
     }
 }
 
 function getLimitedData() {
-    const limit = parseInt(document.getElementById("dataLimit").value);
+    const limit = Number.parseInt(document.getElementById("dataLimit").value, 10);
     return visualizationData.slice(-limit);
 }
 
@@ -59,12 +78,10 @@ function renderTempHumidityChart(data) {
         tempHumidityChart.destroy();
     }
 
-    const ctx = document.getElementById("tempHumidityChart");
-
-    tempHumidityChart = new Chart(ctx, {
+    tempHumidityChart = new Chart(document.getElementById("tempHumidityChart"), {
         type: "line",
         data: {
-            labels: labels,
+            labels,
             datasets: [
                 {
                     label: "Temperature (°C)",
@@ -83,15 +100,11 @@ function renderTempHumidityChart(data) {
         options: {
             responsive: true,
             plugins: {
-                legend: {
-                    position: "top"
-                }
+                legend: { position: "top" }
             },
             scales: {
                 x: {
-                    ticks: {
-                        maxTicksLimit: 8
-                    }
+                    ticks: { maxTicksLimit: 8 }
                 }
             }
         }
@@ -107,12 +120,10 @@ function renderAirQualityChart(data) {
         airQualityChart.destroy();
     }
 
-    const ctx = document.getElementById("airQualityChart");
-
-    airQualityChart = new Chart(ctx, {
+    airQualityChart = new Chart(document.getElementById("airQualityChart"), {
         type: "line",
         data: {
-            labels: labels,
+            labels,
             datasets: [
                 {
                     label: "PM2.5",
@@ -132,25 +143,17 @@ function renderAirQualityChart(data) {
         options: {
             responsive: true,
             plugins: {
-                legend: {
-                    position: "top"
-                }
+                legend: { position: "top" }
             },
             scales: {
                 x: {
-                    ticks: {
-                        maxTicksLimit: 8
-                    }
+                    ticks: { maxTicksLimit: 8 }
                 },
-                y: {
-                    beginAtZero: true
-                },
+                y: { beginAtZero: true },
                 y1: {
                     beginAtZero: true,
                     position: "right",
-                    grid: {
-                        drawOnChartArea: false
-                    }
+                    grid: { drawOnChartArea: false }
                 }
             }
         }
@@ -160,20 +163,18 @@ function renderAirQualityChart(data) {
 function renderAnomalyChart(data) {
     const labels = data.map(item => item.timestamp);
     const temperature = data.map(item => item.temperature);
-    const anomalyPoints = data.map(item => {
-        return item.anomaly_label === "Anomaly" ? item.temperature : null;
-    });
+    const anomalyPoints = data.map(item =>
+        item.anomaly_label === "Anomaly" ? item.temperature : null
+    );
 
     if (anomalyChart) {
         anomalyChart.destroy();
     }
 
-    const ctx = document.getElementById("anomalyChart");
-
-    anomalyChart = new Chart(ctx, {
+    anomalyChart = new Chart(document.getElementById("anomalyChart"), {
         type: "line",
         data: {
-            labels: labels,
+            labels,
             datasets: [
                 {
                     label: "Temperature Trend",
@@ -194,51 +195,56 @@ function renderAnomalyChart(data) {
         options: {
             responsive: true,
             plugins: {
-                legend: {
-                    position: "top"
-                }
+                legend: { position: "top" }
             },
             scales: {
                 x: {
-                    ticks: {
-                        maxTicksLimit: 8
-                    }
+                    ticks: { maxTicksLimit: 8 }
                 }
             }
         }
     });
 }
 
+function appendTextCell(row, value) {
+    const cell = document.createElement("td");
+    cell.textContent = value == null ? "—" : String(value);
+    row.appendChild(cell);
+}
+
 function renderTable(data) {
     const tableBody = document.getElementById("dataTable");
-    tableBody.innerHTML = "";
+    tableBody.replaceChildren();
 
     const latestData = data.slice(-20).reverse();
 
     latestData.forEach(item => {
         const row = document.createElement("tr");
+        [
+            item.timestamp,
+            item.temperature,
+            item.humidity,
+            item.pm25,
+            item.co2,
+            item.noise,
+            item.environment_condition
+        ].forEach(value => appendTextCell(row, value));
 
-        const anomalyBadge = item.anomaly_label === "Anomaly"
-            ? `<span class="badge-anomaly">Anomaly</span>`
-            : `<span class="badge-normal">Normal</span>`;
-
-        row.innerHTML = `
-            <td>${item.timestamp}</td>
-            <td>${item.temperature}</td>
-            <td>${item.humidity}</td>
-            <td>${item.pm25}</td>
-            <td>${item.co2}</td>
-            <td>${item.noise}</td>
-            <td>${item.environment_condition}</td>
-            <td>${anomalyBadge}</td>
-        `;
-
+        const badgeCell = document.createElement("td");
+        const badge = document.createElement("span");
+        const isAnomaly = item.anomaly_label === "Anomaly";
+        badge.className = isAnomaly ? "badge-anomaly" : "badge-normal";
+        badge.textContent = isAnomaly ? "Anomaly" : "Normal";
+        badgeCell.appendChild(badge);
+        row.appendChild(badgeCell);
         tableBody.appendChild(row);
     });
 }
 
 function generateInsight(summary) {
-    const anomalyPercentage = ((summary.total_anomaly / summary.total_data) * 100).toFixed(2);
+    const anomalyPercentage = summary.total_data > 0
+        ? ((summary.total_anomaly / summary.total_data) * 100).toFixed(2)
+        : "0.00";
 
     let conditionText = "";
 

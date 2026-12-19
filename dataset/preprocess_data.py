@@ -1,57 +1,84 @@
+"""Clean environmental sensor data and derive dashboard categories."""
+from __future__ import annotations
+
+from pathlib import Path
+
 import pandas as pd
 
-# Read raw dataset
-df = pd.read_csv("raw_data.csv")
+DATA_DIR = Path(__file__).resolve().parent
+RAW_DATA_PATH = DATA_DIR / "raw_data.csv"
+CLEAN_DATA_PATH = DATA_DIR / "clean_data.csv"
 
-# Convert timestamp to datetime format
-df["timestamp"] = pd.to_datetime(df["timestamp"])
+REQUIRED_COLUMNS = {
+    "timestamp", "temperature", "humidity", "pm25", "co2", "light", "noise", "status"
+}
+NUMERIC_COLUMNS = ("temperature", "humidity", "pm25", "co2", "light", "noise")
 
-# Numeric columns
-numeric_columns = ["temperature", "humidity", "pm25", "co2", "light", "noise"]
 
-# Fill missing values using mean value
-for col in numeric_columns:
-    df[col] = df[col].fillna(df[col].mean())
-
-# Remove duplicate rows
-df = df.drop_duplicates()
-
-# Add date and hour columns for dashboard filtering
-df["date"] = df["timestamp"].dt.date
-df["hour"] = df["timestamp"].dt.hour
-
-# Create air quality category based on PM2.5
-def air_quality_category(pm25):
+def air_quality_category(pm25: float) -> str:
     if pm25 <= 35:
         return "Good"
-    elif pm25 <= 75:
+    if pm25 <= 75:
         return "Moderate"
-    else:
-        return "Poor"
+    return "Poor"
 
-df["air_quality"] = df["pm25"].apply(air_quality_category)
 
-# Create environmental condition category
-def environment_condition(row):
+def environment_condition(row: pd.Series) -> str:
     if row["pm25"] > 100 or row["co2"] > 1000 or row["temperature"] > 38 or row["noise"] > 80:
         return "Unsafe"
-    elif row["pm25"] > 50 or row["co2"] > 800 or row["temperature"] > 33 or row["noise"] > 65:
+    if row["pm25"] > 50 or row["co2"] > 800 or row["temperature"] > 33 or row["noise"] > 65:
         return "Warning"
-    else:
-        return "Normal"
+    return "Normal"
 
-df["environment_condition"] = df.apply(environment_condition, axis=1)
 
-# Round numeric data
-for col in numeric_columns:
-    df[col] = df[col].round(2)
+def preprocess_dataframe(raw_dataframe: pd.DataFrame) -> pd.DataFrame:
+    """Validate, clean, and enrich a raw environmental sensor dataframe."""
+    if not isinstance(raw_dataframe, pd.DataFrame):
+        raise TypeError("raw_dataframe must be a pandas DataFrame")
 
-# Save cleaned dataset
-df.to_csv("clean_data.csv", index=False)
+    missing_columns = REQUIRED_COLUMNS.difference(raw_dataframe.columns)
+    if missing_columns:
+        raise ValueError(f"Missing required columns: {', '.join(sorted(missing_columns))}")
 
-print("Preprocessing completed successfully.")
-print("Clean dataset created: clean_data.csv")
-print(df.head())
-print("Total rows:", len(df))
-print("\nMissing values:")
-print(df.isnull().sum())
+    dataframe = raw_dataframe.copy()
+    dataframe["timestamp"] = pd.to_datetime(dataframe["timestamp"], errors="coerce")
+    if dataframe["timestamp"].isna().any():
+        raise ValueError("timestamp contains missing or invalid values")
+
+    for column in NUMERIC_COLUMNS:
+        dataframe[column] = pd.to_numeric(dataframe[column], errors="coerce")
+        if dataframe[column].isna().all():
+            raise ValueError(f"{column} contains no usable numeric values")
+        dataframe[column] = dataframe[column].fillna(dataframe[column].mean())
+
+    dataframe = dataframe.drop_duplicates().reset_index(drop=True)
+    if dataframe.empty:
+        raise ValueError("dataset contains no records after duplicate removal")
+
+    dataframe["date"] = dataframe["timestamp"].dt.date
+    dataframe["hour"] = dataframe["timestamp"].dt.hour
+    dataframe["air_quality"] = dataframe["pm25"].apply(air_quality_category)
+    dataframe["environment_condition"] = dataframe.apply(environment_condition, axis=1)
+
+    for column in NUMERIC_COLUMNS:
+        dataframe[column] = dataframe[column].round(2)
+
+    return dataframe
+
+
+def main() -> int:
+    raw_dataframe = pd.read_csv(RAW_DATA_PATH)
+    clean_dataframe = preprocess_dataframe(raw_dataframe)
+    clean_dataframe.to_csv(CLEAN_DATA_PATH, index=False)
+
+    print("Preprocessing completed successfully.")
+    print(f"Clean dataset created: {CLEAN_DATA_PATH}")
+    print(clean_dataframe.head())
+    print(f"Total rows: {len(clean_dataframe)}")
+    print("\nMissing values:")
+    print(clean_dataframe.isnull().sum())
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
