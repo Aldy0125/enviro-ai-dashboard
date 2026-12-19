@@ -1,70 +1,89 @@
-import pandas as pd
-import numpy as np
+"""Generate a deterministic synthetic environmental sensor dataset."""
+from __future__ import annotations
+
+import argparse
 from datetime import datetime, timedelta
+from pathlib import Path
 
-# Total data rows
-num_rows = 1000
+import numpy as np
+import pandas as pd
 
-# Start time
-start_time = datetime(2026, 1, 1, 0, 0, 0)
+DEFAULT_ROWS = 1000
+DEFAULT_SEED = 42
+DEFAULT_START_TIME = datetime(2026, 1, 1, 0, 0, 0)
 
-# Generate timestamp every 10 minutes
-timestamps = [start_time + timedelta(minutes=10 * i) for i in range(num_rows)]
 
-# Set random seed so the result is consistent
-np.random.seed(42)
+def generate_dataset(
+    num_rows: int = DEFAULT_ROWS,
+    seed: int = DEFAULT_SEED,
+    start_time: datetime = DEFAULT_START_TIME,
+) -> pd.DataFrame:
+    """Generate reproducible environmental readings and injected anomalies."""
+    if type(num_rows) is not int or num_rows <= 0:
+        raise ValueError("num_rows must be a positive integer")
+    if type(seed) is not int:
+        raise ValueError("seed must be an integer")
 
-# Generate realistic environmental sensor data
-temperature = np.random.normal(loc=29, scale=2.5, size=num_rows)
-humidity = np.random.normal(loc=70, scale=8, size=num_rows)
-pm25 = np.random.normal(loc=35, scale=12, size=num_rows)
-co2 = np.random.normal(loc=550, scale=100, size=num_rows)
-light = np.random.normal(loc=450, scale=150, size=num_rows)
-noise = np.random.normal(loc=55, scale=8, size=num_rows)
+    rng = np.random.RandomState(seed)
+    timestamps = [
+        start_time + timedelta(minutes=10 * index)
+        for index in range(num_rows)
+    ]
 
-# Add artificial anomalies
-anomaly_indices = np.random.choice(num_rows, size=50, replace=False)
+    temperature = rng.normal(loc=29, scale=2.5, size=num_rows)
+    humidity = rng.normal(loc=70, scale=8, size=num_rows)
+    pm25 = rng.normal(loc=35, scale=12, size=num_rows)
+    co2 = rng.normal(loc=550, scale=100, size=num_rows)
+    light = rng.normal(loc=450, scale=150, size=num_rows)
+    noise = rng.normal(loc=55, scale=8, size=num_rows)
 
-temperature[anomaly_indices] += np.random.uniform(8, 15, size=50)
-humidity[anomaly_indices] += np.random.uniform(15, 25, size=50)
-pm25[anomaly_indices] += np.random.uniform(60, 120, size=50)
-co2[anomaly_indices] += np.random.uniform(400, 800, size=50)
-noise[anomaly_indices] += np.random.uniform(15, 30, size=50)
+    anomaly_count = max(1, int(num_rows * 0.05))
+    anomaly_indices = rng.choice(num_rows, size=anomaly_count, replace=False)
 
-# Keep values in realistic range
-temperature = np.clip(temperature, 20, 45)
-humidity = np.clip(humidity, 35, 100)
-pm25 = np.clip(pm25, 5, 180)
-co2 = np.clip(co2, 350, 1500)
-light = np.clip(light, 50, 1000)
-noise = np.clip(noise, 30, 95)
+    temperature[anomaly_indices] += rng.uniform(8, 15, size=anomaly_count)
+    humidity[anomaly_indices] += rng.uniform(15, 25, size=anomaly_count)
+    pm25[anomaly_indices] += rng.uniform(60, 120, size=anomaly_count)
+    co2[anomaly_indices] += rng.uniform(400, 800, size=anomaly_count)
+    noise[anomaly_indices] += rng.uniform(15, 30, size=anomaly_count)
 
-# Generate environmental status
-status = []
+    temperature = np.clip(temperature, 20, 45)
+    humidity = np.clip(humidity, 35, 100)
+    pm25 = np.clip(pm25, 5, 180)
+    co2 = np.clip(co2, 350, 1500)
+    light = np.clip(light, 50, 1000)
+    noise = np.clip(noise, 30, 95)
 
-for i in range(num_rows):
-    if pm25[i] > 100 or co2[i] > 1000 or temperature[i] > 38 or noise[i] > 80:
-        status.append("Poor")
-    elif pm25[i] > 50 or co2[i] > 800 or temperature[i] > 33 or noise[i] > 65:
-        status.append("Moderate")
-    else:
-        status.append("Good")
+    poor = (pm25 > 100) | (co2 > 1000) | (temperature > 38) | (noise > 80)
+    moderate = (pm25 > 50) | (co2 > 800) | (temperature > 33) | (noise > 65)
+    status = np.where(poor, "Poor", np.where(moderate, "Moderate", "Good"))
 
-# Create dataframe
-df = pd.DataFrame({
-    "timestamp": timestamps,
-    "temperature": np.round(temperature, 2),
-    "humidity": np.round(humidity, 2),
-    "pm25": np.round(pm25, 2),
-    "co2": np.round(co2, 2),
-    "light": np.round(light, 2),
-    "noise": np.round(noise, 2),
-    "status": status
-})
+    return pd.DataFrame({
+        "timestamp": timestamps,
+        "temperature": np.round(temperature, 2),
+        "humidity": np.round(humidity, 2),
+        "pm25": np.round(pm25, 2),
+        "co2": np.round(co2, 2),
+        "light": np.round(light, 2),
+        "noise": np.round(noise, 2),
+        "status": status,
+    })
 
-# Save dataset
-df.to_csv("raw_data.csv", index=False)
 
-print("Dataset created successfully: raw_data.csv")
-print(df.head())
-print("Total rows:", len(df))
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--rows", type=int, default=DEFAULT_ROWS)
+    parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
+    args = parser.parse_args()
+
+    dataframe = generate_dataset(num_rows=args.rows, seed=args.seed)
+    output_path = Path(__file__).resolve().with_name("raw_data.csv")
+    dataframe.to_csv(output_path, index=False)
+
+    print(f"Dataset created: {output_path}")
+    print(f"Rows: {len(dataframe)}")
+    print(dataframe.head())
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
