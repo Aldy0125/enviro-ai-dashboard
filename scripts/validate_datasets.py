@@ -78,16 +78,16 @@ def validate_dataframes(
             errors.append("clean: hour values must match timestamp hours")
 
     allowed_status = {"Good", "Moderate", "Poor"}
-    if not set(raw["status"].dropna().unique()).issubset(allowed_status):
+    if raw["status"].isna().any() or not set(raw["status"].dropna().unique()).issubset(allowed_status):
         errors.append("raw: status contains an unsupported category")
 
-    if not set(clean["air_quality"].dropna().unique()).issubset({"Good", "Moderate", "Poor"}):
+    if clean["air_quality"].isna().any() or not set(clean["air_quality"].dropna().unique()).issubset({"Good", "Moderate", "Poor"}):
         errors.append("clean: air_quality contains an unsupported category")
-    if not set(clean["environment_condition"].dropna().unique()).issubset({"Normal", "Warning", "Unsafe"}):
+    if clean["environment_condition"].isna().any() or not set(clean["environment_condition"].dropna().unique()).issubset({"Normal", "Warning", "Unsafe"}):
         errors.append("clean: environment_condition contains an unsupported category")
 
     allowed_labels = {"Normal", "Anomaly"}
-    if not set(anomaly["anomaly_label"].dropna().unique()).issubset(allowed_labels):
+    if anomaly["anomaly_label"].isna().any() or not set(anomaly["anomaly_label"].dropna().unique()).issubset(allowed_labels):
         errors.append("anomaly: anomaly_label contains an unsupported category")
 
     scores = pd.to_numeric(anomaly["anomaly_score"], errors="coerce")
