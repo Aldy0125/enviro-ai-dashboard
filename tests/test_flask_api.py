@@ -8,7 +8,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from backend.app import create_app
+from backend.app import app as default_app, create_app
 
 
 class FlaskDashboardApiTests(unittest.TestCase):
@@ -63,6 +63,18 @@ class FlaskDashboardApiTests(unittest.TestCase):
 
     def tearDown(self):
         self.temp.cleanup()
+
+    def test_default_app_reads_committed_repository_datasets(self):
+        client = default_app.test_client()
+        summary = client.get("/api/summary")
+        raw = client.get("/api/data/raw")
+        clean = client.get("/api/data/clean")
+        self.assertEqual(summary.status_code, 200)
+        self.assertEqual(raw.status_code, 200)
+        self.assertEqual(clean.status_code, 200)
+        self.assertEqual(summary.get_json()["total_data"], 1000)
+        self.assertEqual(len(raw.get_json()), 1000)
+        self.assertEqual(len(clean.get_json()), 1000)
 
     def test_health_endpoint_lists_dashboard_routes(self):
         response = self.client.get("/")
