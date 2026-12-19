@@ -1,60 +1,47 @@
 # Enviro AI Dashboard
 
-AI-Based Interactive Dashboard for Environmental Monitoring Using Anomaly Detection.
+**AI-Based Interactive Dashboard for Environmental Monitoring Using Anomaly Detection**
 
-## Project Title
+A web dashboard for synthetic environmental sensor time-series data. The project includes a reproducible data pipeline, Isolation Forest anomaly detection, a Flask dashboard API, a static Chart.js frontend, and a separate FastAPI endpoint for the latest BMKG earthquake bulletin.
 
-AI-Based Interactive Dashboard for Environmental Monitoring Using Anomaly Detection
+## Project overview
 
-## Author
+The environmental dataset contains temperature, humidity, PM2.5, CO2, light intensity, noise level, and a rule-based environment status. Data is generated deterministically, cleaned, analyzed with Isolation Forest, and exposed through the Flask API for dashboard visualization.
 
-Aldy Putra Manurung
+The BMKG earthquake endpoint is an additional service in the same repository. It runs separately from the Flask dashboard API.
 
-## Project Description
+## Features
 
-Enviro AI Dashboard is an interactive environmental monitoring dashboard developed for the Interactive Visualization Technique course. This project visualizes environmental sensor data and applies an Artificial Intelligence/Machine Learning method to detect abnormal environmental conditions.
+- Reproducible synthetic sensor dataset generation.
+- Timestamp parsing, missing-value handling, duplicate removal, and derived environmental categories.
+- Isolation Forest anomaly detection with configurable contamination and random seed.
+- Flask API for raw data, cleaned data, summary statistics, anomaly records, and visualization data.
+- FastAPI endpoint that normalizes the latest BMKG earthquake XML bulletin into JSON.
+- Chart.js dashboard with data-range filtering, anomaly visualization, and environmental insights.
+- Dataset schema checks, safe API error responses, restricted local CORS origins, and safe DOM rendering.
+- Automated tests for APIs, data processing, model training, and BMKG XML/error handling.
 
-The system uses environmental time-series data containing temperature, humidity, PM2.5, CO2, light intensity, noise level, and environmental status. The data is processed through preprocessing, analyzed using anomaly detection, and displayed in an interactive web-based dashboard.
-
-## Main Features
-
-- Environmental time-series dataset
-- Raw data and cleaned data
-- Data preprocessing
-- AI/ML-based anomaly detection
-- Flask backend API
-- Interactive frontend dashboard
-- Summary statistic cards
-- Time-series charts
-- Anomaly visualization
-- Latest environmental data table
-- AI-generated insight text
-
-## Dataset Variables
-
-The dataset contains the following variables:
+## Dataset variables
 
 | Variable | Description |
 |---|---|
-| timestamp | Time record of sensor data |
-| temperature | Environmental temperature in Celsius |
-| humidity | Humidity percentage |
-| pm25 | PM2.5 air quality value |
+| timestamp | Sensor record time |
+| temperature | Temperature in Celsius |
+| humidity | Relative humidity percentage |
+| pm25 | PM2.5 concentration |
 | co2 | CO2 concentration in ppm |
 | light | Light intensity |
 | noise | Noise level in dB |
-| status | Environmental status category |
-| date | Date extracted from timestamp |
-| hour | Hour extracted from timestamp |
-| air_quality | Air quality category based on PM2.5 |
-| environment_condition | Environmental condition category |
-| anomaly_label | AI/ML anomaly detection result |
+| status | Generated environmental status |
+| date, hour | Date and hour derived from timestamp |
+| air_quality | Category derived from PM2.5 |
+| environment_condition | Normal, Warning, or Unsafe |
+| anomaly_score | Isolation Forest prediction: 1 or -1 |
+| anomaly_label | Normal or Anomaly |
 
-## AI/ML Method
+## AI/ML method
 
-This project uses the Isolation Forest algorithm for anomaly detection.
-
-Isolation Forest is selected because it is suitable for detecting unusual patterns in multivariate sensor data. The model analyzes several environmental variables, including:
+The model uses scikit-learn's Isolation Forest algorithm. It analyzes six numeric features:
 
 - Temperature
 - Humidity
@@ -63,202 +50,176 @@ Isolation Forest is selected because it is suitable for detecting unusual patter
 - Light intensity
 - Noise level
 
-The output of the model classifies each data record into:
+The default contamination is 5%, the default random seed is 42, and the default estimator count is 100. These values are configurable from the training CLI. The model output labels records as **Normal** or **Anomaly**.
 
-- Normal
-- Anomaly
-
-The anomaly detection result is then displayed in the dashboard through summary cards, charts, and data tables.
-
-## Project Structure
+## Project structure
 
 ```text
 enviro-ai-dashboard/
+├── ai_model/
+│   ├── train_anomaly_model.py
+│   ├── anomaly_result.csv
+│   └── isolation_forest_model.pkl
+├── backend/
+│   └── app.py
 ├── dataset/
 │   ├── generate_dataset.py
 │   ├── preprocess_data.py
 │   ├── raw_data.csv
 │   └── clean_data.csv
-│
-├── ai_model/
-│   ├── train_anomaly_model.py
-│   ├── anomaly_result.csv
-│   └── isolation_forest_model.pkl
-│
-├── backend/
-│   └── app.py
-│
 ├── frontend/
 │   ├── index.html
 │   ├── style.css
 │   └── script.js
-│
-├── paper/
-├── presentation/
-├── README.md
-└── .gitignore
+├── tests/
+│   ├── test_flask_api.py
+│   ├── test_data_pipeline.py
+│   ├── test_anomaly_model.py
+│   └── test_bmkg_api.py
+├── main.py
+├── requirements.txt
+└── README.md
 ```
 
-## Backend API Endpoints
+## Installation
 
-| Endpoint | Description |
-|---|---|
-| `/` | Check API status |
-| `/api/data/raw` | Get raw environmental dataset |
-| `/api/data/clean` | Get cleaned environmental dataset |
-| `/api/summary` | Get summary statistics |
-| `/api/anomaly` | Get anomaly data only |
-| `/api/visualization` | Get prepared data for dashboard visualization |
+Use Python 3.10 or newer.
 
-## How to Run the Project
-
-### 1. Install Required Libraries
-
-Run this command in the project root folder:
-
-```bash
-pip install pandas numpy scikit-learn joblib flask flask-cors
+```sh
+python -m venv .venv
 ```
 
-### 2. Generate Dataset
+Activate the environment:
 
-Go to the dataset folder:
-
-```bash
-cd dataset
+Windows PowerShell:
+```powershell
+.venv\Scripts\Activate.ps1
 ```
 
-Run the dataset generator:
-
-```bash
-python generate_dataset.py
+Linux/macOS:
+```sh
+source .venv/bin/activate
 ```
 
-This command will create:
+Install dependencies from the repository root:
 
-```text
-raw_data.csv
+```sh
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
 ```
 
-### 3. Preprocess Dataset
+## Run the environmental data pipeline
 
-Still inside the dataset folder, run:
+All scripts resolve their input and output paths relative to their own files. They can be run from the repository root.
 
-```bash
-python preprocess_data.py
+### 1. Generate raw sensor data
+
+```sh
+python dataset/generate_dataset.py
 ```
 
-This command will create:
+Optional arguments:
 
-```text
-clean_data.csv
+```sh
+python dataset/generate_dataset.py --rows 1000 --seed 42
 ```
 
-### 4. Train Anomaly Detection Model
+The default output is `dataset/raw_data.csv`. The generator uses a local random-state object, so it does not alter NumPy's global random state.
 
-Go back to the project root folder:
+### 2. Preprocess the dataset
 
-```bash
-cd ..
+```sh
+python dataset/preprocess_data.py
 ```
 
-Go to the AI model folder:
+The output is `dataset/clean_data.csv`. Preprocessing validates required columns and timestamps, converts numeric fields, fills missing numeric values with column means, removes duplicates, and creates derived categories.
 
-```bash
-cd ai_model
+### 3. Train the anomaly detection model
+
+```sh
+python ai_model/train_anomaly_model.py
 ```
 
-Run the model training script:
+Optional parameters:
 
-```bash
-python train_anomaly_model.py
+```sh
+python ai_model/train_anomaly_model.py --contamination 0.05 --seed 42 --estimators 100
 ```
 
-This command will create:
+The script creates:
+- `ai_model/anomaly_result.csv`
+- `ai_model/isolation_forest_model.pkl`
 
-```text
-anomaly_result.csv
-isolation_forest_model.pkl
-```
+### 4. Run the Flask dashboard API
 
-### 5. Run Backend API
+From the repository root:
 
-Go back to the project root folder:
-
-```bash
-cd ..
-```
-
-Run the Flask backend:
-
-```bash
+```sh
 python backend/app.py
 ```
 
-The API will run at:
+The dashboard API listens on `http://127.0.0.1:5000`.
 
-```text
-http://127.0.0.1:5000
+| Endpoint | Description |
+|---|---|
+| `/` | API status and endpoint list |
+| `/api/data/raw` | Raw environmental dataset |
+| `/api/data/clean` | Cleaned environmental dataset |
+| `/api/summary` | Summary statistics |
+| `/api/anomaly` | Anomaly records only |
+| `/api/visualization` | Data prepared for dashboard charts |
+
+By default, CORS permits the local Live Server origins `http://127.0.0.1:5500` and `http://localhost:5500`. Set `ENVIRO_CORS_ORIGINS` to a comma-separated allowlist to change this. The API returns a structured HTTP 503 response if a required dataset is missing or invalid. Flask debug mode is disabled by default; enable it only for local development with `FLASK_DEBUG=1`.
+
+### 5. Run the BMKG earthquake API (optional)
+
+This is a separate FastAPI service. In another terminal:
+
+```sh
+python main.py
 ```
 
-You can test the API using:
+It listens on `http://127.0.0.1:8000`.
 
-```text
-http://127.0.0.1:5000/api/summary
-```
+| Endpoint | Description |
+|---|---|
+| `/` | API health check |
+| `/api/v1/gempa-realtime` | Latest BMKG earthquake bulletin as JSON |
 
-### 6. Run Frontend Dashboard
+The BMKG request uses a timeout. Upstream timeout returns HTTP 504; unavailable or invalid upstream data returns HTTP 502. Tests mock the upstream request and do not depend on BMKG availability.
 
-Make sure the backend is still running.
+## Run the frontend
 
-Open the frontend file using Live Server:
+Keep the Flask API running, then open `frontend/index.html` using VS Code Live Server.
 
-```text
-frontend/index.html
-```
-
-Or open it in the browser using:
+Default local URL:
 
 ```text
 http://127.0.0.1:5500/frontend/index.html
 ```
 
-## Dashboard Output
+The frontend displays summary cards, temperature/humidity trends, PM2.5/CO2 trends, anomaly markers, AI-generated text insights, and the latest records table. API connection status is shown in the header.
 
-The dashboard displays:
+The API URL defaults to `http://127.0.0.1:5000`. To override it, define `window.ENVIRO_API_BASE_URL` in a script before `frontend/script.js` is loaded.
 
-- Total environmental data
-- Total normal data
-- Total anomaly data
-- Average temperature
-- Average humidity
-- Average PM2.5
-- Average CO2
-- Average noise
-- Temperature and humidity trend chart
-- Air quality trend chart
-- Anomaly detection visualization
-- AI insight
-- Latest environmental data table
+## Run tests
 
-## Current Result
+From the repository root:
 
-Based on the generated dataset and anomaly detection result:
+```sh
+python -m compileall -q backend dataset ai_model tests main.py
+python -m unittest discover -s tests -v
+node --check frontend/script.js
+```
 
-| Metric | Value |
-|---|---:|
-| Total Data | 1000 |
-| Normal Data | 950 |
-| Anomaly Data | 50 |
-| Average Temperature | 29.61 °C |
-| Average Humidity | 71.56 % |
-| Average PM2.5 | 39.60 |
-| Average CO2 | 578.93 ppm |
+Tests cover Flask endpoint responses, schema validation, CORS allowlisting, deterministic data generation, preprocessing compatibility with the committed dataset, Isolation Forest validation and artifacts, BMKG XML parsing, upstream timeouts, and error mapping.
+
+GitHub Actions runs these checks for pushes to `main` and pull requests. No live BMKG request is made during tests.
+
+## Current generated dataset summary
+
+The committed model result contains 1,000 records. The original project run reported approximately 950 normal records and 50 anomalies. Re-training can produce a different split if the dataset or model parameters change.
 
 ## Repository
 
-GitHub Repository:
-
-```text
 https://github.com/Aldy0125/enviro-ai-dashboard
-```
