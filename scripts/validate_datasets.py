@@ -64,17 +64,18 @@ def validate_dataframes(
             errors.append("clean: timestamps must preserve the raw record order when row counts match")
 
     clean_timestamps = pd.to_datetime(clean["timestamp"], errors="coerce")
-    clean_dates = pd.to_datetime(clean["date"], errors="coerce")
-    if clean_dates.isna().any() or not clean_dates.dt.date.reset_index(drop=True).equals(
-        clean_timestamps.dt.date.reset_index(drop=True)
-    ):
-        errors.append("clean: date values must match timestamp calendar dates")
+    if not clean_timestamps.isna().any():
+        clean_dates = pd.to_datetime(clean["date"], errors="coerce")
+        if clean_dates.isna().any() or not clean_dates.dt.date.reset_index(drop=True).equals(
+            clean_timestamps.dt.date.reset_index(drop=True)
+        ):
+            errors.append("clean: date values must match timestamp calendar dates")
 
-    clean_hours = pd.to_numeric(clean["hour"], errors="coerce")
-    if clean_hours.isna().any() or not clean_hours.astype("int64").reset_index(drop=True).equals(
-        clean_timestamps.dt.hour.astype("int64").reset_index(drop=True)
-    ):
-        errors.append("clean: hour values must match timestamp hours")
+        clean_hours = pd.to_numeric(clean["hour"], errors="coerce")
+        if clean_hours.isna().any() or not clean_hours.astype("int64").reset_index(drop=True).equals(
+            clean_timestamps.dt.hour.astype("int64").reset_index(drop=True)
+        ):
+            errors.append("clean: hour values must match timestamp hours")
 
     allowed_status = {"Good", "Moderate", "Poor"}
     if not set(raw["status"].dropna().unique()).issubset(allowed_status):
