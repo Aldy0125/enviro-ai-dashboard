@@ -212,7 +212,7 @@ python -m unittest discover -s tests -v
 node --check frontend/script.js
 ```
 
-Tests cover Flask endpoint responses, schema validation, CORS allowlisting, deterministic data generation, preprocessing compatibility with the committed dataset, Isolation Forest validation and artifacts, BMKG XML parsing, upstream timeouts, and error mapping.
+Tests cover Flask endpoint responses, schema validation, CORS allowlisting, deterministic data generation, preprocessing compatibility, Isolation Forest validation and artifacts, BMKG XML parsing, upstream timeouts, and error mapping. The dataset validator additionally checks consistency across raw, clean, and anomaly-result CSV files.
 
 GitHub Actions runs these checks for pushes to `main` and pull requests. No live BMKG request is made during tests.
 
