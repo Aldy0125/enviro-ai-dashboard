@@ -8,10 +8,35 @@ import xml.etree.ElementTree as ET
 import requests
 import uvicorn
 from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
+from typing import Literal
 
 LOGGER = logging.getLogger(__name__)
 BMKG_URL = "https://data.bmkg.go.id/DataMKG/TEWS/autogempa.xml"
 BMKG_TIMEOUT_SECONDS = float(os.getenv("BMKG_TIMEOUT_SECONDS", "8"))
+
+class HealthResponse(BaseModel):
+    status: Literal["Online"]
+    system: str
+    message: str
+
+
+class GempaData(BaseModel):
+    tanggal: str
+    jam: str
+    koordinat: str
+    magnitude: str
+    kedalaman: str
+    wilayah: str
+    potensi_tsunami: str
+    dirasakan: str
+
+
+class GempaResponse(BaseModel):
+    status: Literal["success"]
+    source: Literal["BMKG Indonesia"]
+    data: GempaData
+
 
 app = FastAPI(
     title="Enviro AI Dashboard API",
@@ -50,7 +75,7 @@ def parse_gempa_xml(xml_content: bytes) -> dict:
     }
 
 
-@app.get("/")
+@app.get("/", response_model=HealthResponse)
 def health_check():
     return {
         "status": "Online",
@@ -59,7 +84,7 @@ def health_check():
     }
 
 
-@app.get("/api/v1/gempa-realtime")
+@app.get("/api/v1/gempa-realtime", response_model=GempaResponse)
 def get_gempa_realtime():
     try:
         response = requests.get(BMKG_URL, timeout=BMKG_TIMEOUT_SECONDS)
