@@ -158,6 +158,11 @@ def create_app(test_config: dict | None = None) -> Flask:
             if label not in ("Normal", "Anomaly"):
                 raise ValueError("label must be Normal or Anomaly")
             dataframe = dataframe[dataframe["anomaly_label"] == label]
+        condition = request.args.get("condition")
+        if condition is not None:
+            if condition not in ("Normal", "Warning", "Unsafe"):
+                raise ValueError("unsupported environment condition")
+            dataframe = dataframe[dataframe["environment_condition"] == condition]
         if "limit" in request.args:
             raw = request.args["limit"]
             if not raw.isascii() or not raw.isdigit() or len(raw) > 5 or not 1 <= int(raw) <= 10000:
