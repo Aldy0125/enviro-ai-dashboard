@@ -23,3 +23,11 @@ test("no samples is distinct from zero anomalies", () => {
     assert.equal(readings.metrics([{ pm25: 0, anomaly_label: "Normal" }]).percent, "0.0");
     assert.equal(readings.metrics(rows).percent, "33.3");
 });
+
+test("CSV quotes cells, preserves negative numbers and neutralizes formulas", () => {
+    const text = readings.csv([{ temperature: -2, status: 'a,"b"', anomaly_label: " =1+1" }]);
+    assert.ok(text.includes('"-2"'));
+    assert.ok(text.includes('"a,""b"""'));
+    assert.ok(text.includes("\"' =1+1\""));
+    assert.equal(text.split("\r\n").length, 2);
+});

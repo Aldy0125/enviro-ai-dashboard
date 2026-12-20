@@ -18,5 +18,16 @@ function metrics(rows) {
     };
 }
 
-const readings = { selectReadings, metrics };
+function csv(rows) {
+    const columns = ["timestamp", "temperature", "humidity", "pm25", "co2", "light", "noise",
+        "status", "air_quality", "environment_condition", "anomaly_label"];
+    function quote(value) {
+        let text = String(value ?? "");
+        if (typeof value === "string" && /^\s*[=+@-]|^[\t\r\n]/.test(text)) text = "'" + text;
+        return '"' + text.replaceAll('"', '""') + '"';
+    }
+    return [columns.join(","), ...rows.map(row => columns.map(key => quote(row[key])).join(","))].join("\r\n");
+}
+
+const readings = { selectReadings, metrics, csv };
 if (typeof module !== "undefined") module.exports = readings;
