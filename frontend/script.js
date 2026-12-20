@@ -269,6 +269,7 @@ function generateInsight(summary) {
         conditionText;
 }
 
+document.getElementById("filters").addEventListener("reset", () => queueMicrotask(updateDashboard));
 const filters = ["start", "end", "dataLimit", "label", "condition"];
 filters.forEach(id => document.getElementById(id).addEventListener("change", updateDashboard));
 

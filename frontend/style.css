@@ -157,11 +157,19 @@ body {
     gap: 12px;
 }
 
-select {
+button {
+    background: #0f766e;
+    border: 0;
+    color: white;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+select, input, button {
     padding: 10px 14px;
     border-radius: 10px;
     border: 1px solid #cbd5e1;
-    outline: none;
+    font: inherit;
 }
 
 .chart-grid {
