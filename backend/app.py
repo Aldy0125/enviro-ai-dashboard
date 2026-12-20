@@ -153,6 +153,11 @@ def create_app(test_config: dict | None = None) -> Flask:
         })
 
     def window(dataframe):
+        label = request.args.get("label")
+        if label is not None:
+            if label not in ("Normal", "Anomaly"):
+                raise ValueError("label must be Normal or Anomaly")
+            dataframe = dataframe[dataframe["anomaly_label"] == label]
         if "limit" in request.args:
             raw = request.args["limit"]
             if not raw.isascii() or not raw.isdigit() or len(raw) > 5 or not 1 <= int(raw) <= 10000:

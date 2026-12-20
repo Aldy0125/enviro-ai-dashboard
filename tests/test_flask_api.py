@@ -181,6 +181,11 @@ class FlaskDashboardApiTests(unittest.TestCase):
         for invalid in ("0", "1.5", "10001", "-1", ""):
             self.assertEqual(self.client.get("/api/visualization?limit=" + invalid).status_code, 400)
 
+    def test_label(self):
+        rows = self.client.get("/api/visualization?label=Normal&limit=1").get_json()
+        self.assertEqual([r["temperature"] for r in rows], [28])
+        self.assertEqual(self.client.get("/api/visualization?label=bad").status_code, 400)
+
 
 if __name__ == "__main__":
     unittest.main()
