@@ -72,9 +72,7 @@ def validate_dataframes(
             errors.append("clean: date values must match timestamp calendar dates")
 
         clean_hours = pd.to_numeric(clean["hour"], errors="coerce")
-        if clean_hours.isna().any() or not clean_hours.astype("int64").reset_index(drop=True).equals(
-            clean_timestamps.dt.hour.astype("int64").reset_index(drop=True)
-        ):
+        if clean_hours.isna().any() or not clean_hours.eq(clean_timestamps.dt.hour).all():
             errors.append("clean: hour values must match timestamp hours")
 
     allowed_status = {"Good", "Moderate", "Poor"}

@@ -79,6 +79,13 @@ class DatasetIntegrityTests(unittest.TestCase):
         errors = validate_dataframes(raw, clean, anomaly)
         self.assertTrue(any("pm25 must contain finite numeric values" in error for error in errors))
 
+    def test_malformed_hours(self):
+        raw, clean, anomaly = self.copies()
+        for value in [0.25, float("inf"), float("-inf"), -1, 24]:
+            clean["hour"] = clean["hour"].astype(float)
+            clean.loc[0, "hour"] = value
+            self.assertTrue(any("hour values" in e for e in validate_dataframes(raw, clean, anomaly)))
+
 
 if __name__ == "__main__":
     unittest.main()
