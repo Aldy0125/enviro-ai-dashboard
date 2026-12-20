@@ -293,22 +293,12 @@ function generateInsight(summary) {
         ? ((summary.total_anomaly / summary.total_data) * 100).toFixed(2)
         : "0.00";
 
-    let conditionText = "";
-
-    if (summary.average_pm25 > 75 || summary.average_co2 > 1000) {
-        conditionText = "The environmental condition requires serious attention because the average air quality indicator is relatively high.";
-    } else if (summary.average_pm25 > 35 || summary.average_co2 > 800) {
-        conditionText = "The environmental condition is generally acceptable, but several indicators show moderate air quality levels.";
-    } else {
-        conditionText = "The environmental condition is generally good based on the average sensor readings.";
-    }
-
     document.getElementById("insightText").textContent =
-        `The system analyzed ${summary.total_data} environmental data records. ` +
-        `A total of ${summary.total_anomaly} records were detected as anomalies, representing ${anomalyPercentage}% of the dataset. ` +
-        `The average temperature is ${summary.average_temperature}°C, average humidity is ${summary.average_humidity}%, ` +
-        `average PM2.5 is ${summary.average_pm25}, and average CO2 is ${summary.average_co2} ppm. ` +
-        conditionText;
+        summary.total_anomaly + " of " + summary.total_data + " simulated readings (" +
+        anomalyPercentage + "%) were flagged by Isolation Forest. " +
+        "The model considers six sensor features. A marker on the temperature chart " +
+        "does not identify temperature as the cause. Use the label and condition filters " +
+        "to compare model predictions with the threshold rules.";
 }
 
 document.getElementById("filters").addEventListener("reset", () => queueMicrotask(updateDashboard));
