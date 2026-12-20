@@ -57,6 +57,7 @@ async function fetchVisualizationData() {
 
 function getLimitedData() {
     return readings.selectReadings(visualizationData, {
+        label: document.getElementById("label").value,
         limit: document.getElementById("dataLimit").value
     });
 }
@@ -265,6 +266,7 @@ function generateInsight(summary) {
         conditionText;
 }
 
+document.getElementById("label").addEventListener("change", updateDashboard);
 document.getElementById("dataLimit").addEventListener("change", updateDashboard);
 
 fetchSummary();
