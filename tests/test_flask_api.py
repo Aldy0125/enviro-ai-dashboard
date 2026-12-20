@@ -157,6 +157,12 @@ class FlaskDashboardApiTests(unittest.TestCase):
         )
         self.assertIsNone(response.headers.get("Access-Control-Allow-Origin"))
 
+    def test_invalid_light(self):
+        frame = pd.read_csv(self.anomaly_path)
+        frame.loc[0, "light"] = float("inf")
+        frame.to_csv(self.anomaly_path, index=False)
+        self.assertEqual(self.client.get("/api/visualization").status_code, 503)
+
 
 if __name__ == "__main__":
     unittest.main()

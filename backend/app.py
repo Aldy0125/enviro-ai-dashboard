@@ -6,6 +6,7 @@ import logging
 import os
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 from flask import Flask, jsonify
 from flask_cors import CORS
@@ -79,6 +80,11 @@ def create_app(test_config: dict | None = None) -> Flask:
                 ", ".join(sorted(missing)),
             )
             raise DatasetUnavailable
+        for column in (*SUMMARY_NUMERIC_COLUMNS, "light"):
+            dataframe[column] = pd.to_numeric(dataframe[column], errors="coerce")
+            if not np.isfinite(dataframe[column]).all():
+                app.logger.error("Invalid sensor column: %s", column)
+                raise DatasetUnavailable
         return dataframe
 
     def records(dataframe: pd.DataFrame):
@@ -121,12 +127,6 @@ def create_app(test_config: dict | None = None) -> Flask:
             "ANOMALY_DATA_PATH",
             ANOMALY_COLUMNS | {"anomaly_label"},
         )
-        for column in SUMMARY_NUMERIC_COLUMNS:
-            dataframe[column] = pd.to_numeric(dataframe[column], errors="coerce")
-            if dataframe[column].isna().any():
-                app.logger.error("Non-numeric values found in summary column: %s", column)
-                raise DatasetUnavailable
-
         total_data = len(dataframe)
         total_normal = int((dataframe["anomaly_label"] == "Normal").sum())
         total_anomaly = int((dataframe["anomaly_label"] == "Anomaly").sum())
