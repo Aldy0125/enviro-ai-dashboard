@@ -275,3 +275,11 @@ tbody tr:hover {
 
 [hidden] { display: none !important; }
 #chartNotice { margin: 0 0 20px; color: #92400e; }
+
+.header { flex-wrap: wrap; gap: 12px; }
+.header > div:first-child { flex: 1 1 320px; }
+#refresh { background: white; color: #0f5252; }
+button:disabled { opacity: .6; cursor: wait; }
+@media (max-width: 1000px) {
+    .header > div:first-child { flex: none; }
+}

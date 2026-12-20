@@ -37,6 +37,7 @@ async function fetchSummary() {
         return true;
     } catch (error) {
         console.error("Failed to fetch summary:", error);
+        document.querySelectorAll(".card [id]").forEach(node => { node.textContent = "—"; });
         document.getElementById("insightText").textContent =
             "Environmental summary is unavailable. Check that the Flask API is running and the dataset is valid.";
         return false;
@@ -300,11 +301,15 @@ const filters = ["start", "end", "dataLimit", "label", "condition"];
 filters.forEach(id => document.getElementById(id).addEventListener("change", updateDashboard));
 
 async function refreshDashboard() {
+    const refresh = document.getElementById("refresh");
+    refresh.disabled = true;
     setApiStatus("loading", "Connecting…");
     const [summary, series] = await Promise.all([fetchSummary(), fetchVisualizationData()]);
+    refresh.disabled = false;
     if (summary && series) setApiStatus("connected", "API connected");
     else if (summary || series) setApiStatus("error", summary ? "Readings unavailable" : "Summary unavailable");
     else setApiStatus("error", "API unavailable");
 }
 
+document.getElementById("refresh").addEventListener("click", refreshDashboard);
 refreshDashboard();
