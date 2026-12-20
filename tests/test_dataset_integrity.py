@@ -100,6 +100,14 @@ class DatasetIntegrityTests(unittest.TestCase):
         errors = validate_dataframes(raw, clean.iloc[1:], anomaly.iloc[1:])
         self.assertIn("clean: only duplicate raw records may be removed", errors)
 
+    def test_feature_drift(self):
+        raw, clean, anomaly = self.copies()
+        anomaly.loc[2, "co2"] += 1
+        anomaly.loc[0, "air_quality"] = "Poor"
+        errors = validate_dataframes(raw, clean, anomaly)
+        self.assertIn("anomaly: co2 differs from clean input", errors)
+        self.assertIn("anomaly: air_quality differs from clean input", errors)
+
 
 if __name__ == "__main__":
     unittest.main()

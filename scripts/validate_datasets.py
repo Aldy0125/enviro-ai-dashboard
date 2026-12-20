@@ -87,6 +87,13 @@ def validate_dataframes(
         if clean_hours.isna().any() or not clean_hours.eq(clean_timestamps.dt.hour).all():
             errors.append("clean: hour values must match timestamp hours")
 
+    if len(clean) == len(anomaly):
+        for column in sorted(CLEAN_COLUMNS - {"timestamp"}):
+            actual = anomaly[column].reset_index(drop=True)
+            expected = clean[column].reset_index(drop=True)
+            if not actual.equals(expected):
+                errors.append(f"anomaly: {column} differs from clean input")
+
     allowed_status = {"Good", "Moderate", "Poor"}
     if raw["status"].isna().any() or not set(raw["status"].dropna().unique()).issubset(allowed_status):
         errors.append("raw: status contains an unsupported category")
