@@ -55,3 +55,13 @@ The training function rejects missing features, non-numeric or non-finite values
 ## Interpretation and limitations
 
 Isolation Forest identifies records that differ from the distribution of the supplied dataset. It does not diagnose pollution exposure, determine regulatory compliance, or prove that a sensor is faulty. The committed dataset is synthetic and contains intentionally injected anomalies; results must not be presented as real-world environmental measurements.
+
+## Interpreting retrained results
+
+New training runs save decision_margin alongside the existing anomaly_score and anomaly_label columns. The historical CSV can still be read without a margin.
+
+- anomaly_score stores the classifier decision, either -1 or 1.
+- decision_margin is the signed output of decision_function. A negative value indicates an anomaly. Its magnitude depends on the fitted model.
+- The model sees six sensor features. The dashboard uses temperature as the vertical coordinate for markers. It cannot infer which feature caused a prediction.
+
+After retraining, run python scripts/validate_datasets.py from the repository root. It compares labels, margins and input fields before a new CSV is used in the dashboard.
