@@ -198,6 +198,11 @@ class FlaskDashboardApiTests(unittest.TestCase):
         for query in ("start=bad", "end=2026-02-30", "start=2026-01-02&end=2026-01-01"):
             self.assertEqual(self.client.get(url + query).status_code, 400)
 
+    def test_unknown(self):
+        for query in ("foo=1", "limit=1&limit=2"):
+            res = self.client.get("/api/visualization?" + query)
+            self.assertEqual(res.get_json()["error"], "invalid_filter")
+
 
 if __name__ == "__main__":
     unittest.main()

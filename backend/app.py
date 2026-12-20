@@ -154,6 +154,9 @@ def create_app(test_config: dict | None = None) -> Flask:
         })
 
     def window(dataframe):
+        allowed = {"start", "end", "limit", "condition", "label"}
+        if any(k not in allowed or len(request.args.getlist(k)) != 1 for k in request.args):
+            raise ValueError("unknown or repeated filter")
         label = request.args.get("label")
         if label is not None:
             if label not in ("Normal", "Anomaly"):
