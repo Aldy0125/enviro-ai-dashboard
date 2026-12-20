@@ -283,3 +283,7 @@ button:disabled { opacity: .6; cursor: wait; }
 @media (max-width: 1000px) {
     .header > div:first-child { flex: none; }
 }
+
+caption { text-align: left; padding-bottom: 12px; color: #475569; }
+.table-wrapper { max-height: 32rem; }
+thead { position: sticky; top: 0; }

@@ -249,6 +249,7 @@ function renderTable(data) {
     tableBody.replaceChildren();
 
     const latestData = data.slice(-20).reverse();
+    document.getElementById("tableCount").textContent = latestData.length + " of " + data.length + " readings · Newest first";
 
     latestData.forEach(item => {
         const row = document.createElement("tr");
