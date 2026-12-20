@@ -208,9 +208,15 @@ Default local URL:
 http://127.0.0.1:5500/frontend/index.html
 ```
 
-The frontend displays summary cards, temperature/humidity trends, PM2.5/CO2 trends, anomaly markers, AI-generated text insights, and the latest records table. API connection status is shown in the header.
+The frontend displays summary cards, temperature/humidity trends, PM2.5/CO2 trends, anomaly markers, a dataset overview, and a paginated readings table. API connection status is shown in the header.
 
 The API URL defaults to `http://127.0.0.1:5000`. To override it, define `window.ENVIRO_API_BASE_URL` in a script before `frontend/script.js` is loaded.
+
+### Explore the dashboard
+
+The top cards describe all simulated samples. Choose a date range, model label and sensor condition to update the charts, selection statistics and table. Reset returns to the latest 50 readings. The table displays twenty rows per page, newest first. CSV exports include the entire selection in chronological order.
+
+If the chart CDN is unavailable, filters, pagination and CSV download still work. Use Refresh data to retry both API requests.
 
 ## Run tests
 
@@ -220,9 +226,12 @@ From the repository root:
 python -m compileall -q backend dataset ai_model tests main.py
 python -m unittest discover -s tests -v
 node --check frontend/script.js
+node --test tests/readings.test.js
 ```
 
 Tests cover Flask endpoint responses, schema validation, CORS allowlisting, deterministic data generation, preprocessing compatibility, Isolation Forest validation and artifacts, BMKG XML parsing, upstream timeouts, and error mapping. The dataset validator additionally checks consistency across raw, clean, and anomaly-result CSV files.
+
+With Chrome and the Python playwright package installed, run python scripts/browser_smoke.py for desktop and mobile checks. These tests intercept API requests and simulate a missing chart CDN.
 
 GitHub Actions runs these checks for pushes to `main` and pull requests. No live BMKG request is made during tests.
 
