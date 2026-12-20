@@ -1,4 +1,4 @@
-const API_BASE_URL = window.ENVIRO_API_BASE_URL || "http://127.0.0.1:5000";
+const API_BASE_URL = (window.ENVIRO_API_BASE_URL || "http://127.0.0.1:5000").replace(/\/+$/, "");
 
 let visualizationData = [];
 let tempHumidityChart;
@@ -6,7 +6,7 @@ let airQualityChart;
 let anomalyChart;
 
 async function fetchJson(path) {
-    const response = await fetch(`${API_BASE_URL}${path}`);
+    const response = await fetch(`${API_BASE_URL}${path}`, { signal: AbortSignal.timeout(12000) });
     if (!response.ok) {
         throw new Error(`API request failed (${response.status}) for ${path}`);
     }
