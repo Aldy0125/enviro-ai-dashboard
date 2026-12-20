@@ -94,6 +94,12 @@ class DatasetIntegrityTests(unittest.TestCase):
         self.assertIn("clean: duplicate sample timestamp", errors)
         self.assertIn("anomaly: timestamps must be chronological", errors)
 
+    def test_dropped_rows(self):
+        raw, clean, anomaly = self.copies()
+        self.assertEqual(validate_dataframes(pd.concat([raw.iloc[:1], raw]), clean, anomaly), [])
+        errors = validate_dataframes(raw, clean.iloc[1:], anomaly.iloc[1:])
+        self.assertIn("clean: only duplicate raw records may be removed", errors)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -68,6 +68,13 @@ def validate_dataframes(
         if not raw_timestamps.equals(clean_timestamps):
             errors.append("clean: timestamps must preserve the raw record order when row counts match")
 
+    if len(clean) < len(raw):
+        unique = raw.drop_duplicates(subset=sorted(RAW_COLUMNS))
+        original = pd.to_datetime(unique["timestamp"], errors="coerce").reset_index(drop=True)
+        filtered = pd.to_datetime(clean["timestamp"], errors="coerce").reset_index(drop=True)
+        if not original.equals(filtered):
+            errors.append("clean: only duplicate raw records may be removed")
+
     clean_timestamps = pd.to_datetime(clean["timestamp"], errors="coerce")
     if not clean_timestamps.isna().any():
         clean_dates = pd.to_datetime(clean["date"], errors="coerce")
