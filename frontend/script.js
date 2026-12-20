@@ -57,6 +57,8 @@ async function fetchVisualizationData() {
 
 function getLimitedData() {
     return readings.selectReadings(visualizationData, {
+        start: document.getElementById("start").value,
+        end: document.getElementById("end").value,
         label: document.getElementById("label").value,
         condition: document.getElementById("condition").value,
         limit: document.getElementById("dataLimit").value
@@ -267,9 +269,8 @@ function generateInsight(summary) {
         conditionText;
 }
 
-document.getElementById("label").addEventListener("change", updateDashboard);
-document.getElementById("condition").addEventListener("change", updateDashboard);
-document.getElementById("dataLimit").addEventListener("change", updateDashboard);
+const filters = ["start", "end", "dataLimit", "label", "condition"];
+filters.forEach(id => document.getElementById(id).addEventListener("change", updateDashboard));
 
 fetchSummary();
 fetchVisualizationData();

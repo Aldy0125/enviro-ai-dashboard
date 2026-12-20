@@ -12,3 +12,8 @@ test("filter before selecting the last sample", () => {
     assert.deepEqual(readings.selectReadings(rows, { limit: 1, label: "Anomaly" }), [rows[1]]);
     assert.deepEqual(readings.selectReadings(rows, { limit: "all", condition: "Unsafe", label: "Normal" }), []);
 });
+
+test("date boundaries include both midnight and the final sample", () => {
+    const date = "2026-01-02";
+    assert.deepEqual(readings.selectReadings(rows, { start: date, end: date, limit: "all" }), rows.slice(1));
+});
