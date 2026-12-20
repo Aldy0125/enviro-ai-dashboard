@@ -17,3 +17,9 @@ test("date boundaries include both midnight and the final sample", () => {
     const date = "2026-01-02";
     assert.deepEqual(readings.selectReadings(rows, { start: date, end: date, limit: "all" }), rows.slice(1));
 });
+
+test("no samples is distinct from zero anomalies", () => {
+    assert.deepEqual(readings.metrics([]), { count: 0, percent: null, peak: null });
+    assert.equal(readings.metrics([{ pm25: 0, anomaly_label: "Normal" }]).percent, "0.0");
+    assert.equal(readings.metrics(rows).percent, "33.3");
+});

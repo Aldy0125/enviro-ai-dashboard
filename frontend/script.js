@@ -74,6 +74,10 @@ function updateDashboard() {
     selection.textContent = data.length
         ? data.length + " readings · " + data[0].timestamp + " — " + data.at(-1).timestamp
         : start && end && end < start ? "The end date precedes the start date." : "No readings match these filters.";
+    if (data.length) {
+        const stats = readings.metrics(data);
+        selection.textContent += " · " + stats.count + " flagged (" + stats.percent + "%) · Peak PM2.5 " + stats.peak;
+    }
     renderTempHumidityChart(data);
     renderAirQualityChart(data);
     renderAnomalyChart(data);

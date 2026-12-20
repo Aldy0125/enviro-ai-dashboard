@@ -9,5 +9,14 @@ function selectReadings(rows, { limit, label, condition, start, end }) {
     return limit === "all" ? matches : matches.slice(-Number(limit));
 }
 
-const readings = { selectReadings };
+function metrics(rows) {
+    const count = rows.filter(row => row.anomaly_label === "Anomaly").length;
+    return {
+        count,
+        percent: rows.length ? (100 * count / rows.length).toFixed(1) : null,
+        peak: rows.reduce((peak, row) => peak === null ? row.pm25 : Math.max(peak, row.pm25), null)
+    };
+}
+
+const readings = { selectReadings, metrics };
 if (typeof module !== "undefined") module.exports = readings;
