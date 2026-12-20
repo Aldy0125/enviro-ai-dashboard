@@ -79,14 +79,14 @@
             </section>
 
             <section class="filter-section">
-                <h2>Interactive Filter</h2>
+                <h2>Explore readings</h2>
                 <div class="filter-box">
-                    <label for="dataLimit">Show Data:</label>
+                    <label for="dataLimit">Window</label>
                     <select id="dataLimit">
-                        <option value="50">Last 50 Data</option>
-                        <option value="100">Last 100 Data</option>
-                        <option value="200">Last 200 Data</option>
-                        <option value="500">Last 500 Data</option>
+                        <option value="50">Last 50 readings</option>
+                        <option value="100">Last 100 readings</option>
+                        <option value="200">Last 200 readings</option>
+                        <option value="500">Last 500 readings</option>
                         <option value="all">All records</option>
                     </select>
                     <label for="label">Model label</label>
@@ -94,6 +94,13 @@
                         <option value="">Any</option>
                         <option value="Anomaly">Anomaly</option>
                         <option value="Normal">Normal</option>
+                    </select>
+                    <label for="condition">Sensor condition</label>
+                    <select id="condition">
+                        <option value="">Any</option>
+                        <option value="Normal">Normal</option>
+                        <option value="Warning">Warning</option>
+                        <option value="Unsafe">Unsafe</option>
                     </select>
                 </div>
             </section>
