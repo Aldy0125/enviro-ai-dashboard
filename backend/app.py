@@ -114,6 +114,7 @@ def create_app(test_config: dict | None = None) -> Flask:
                 "/api/data/raw",
                 "/api/data/clean",
                 "/api/summary",
+                "/api/daily",
                 "/api/anomaly",
                 "/api/visualization",
             ],
@@ -200,6 +201,17 @@ def create_app(test_config: dict | None = None) -> Flask:
     @app.errorhandler(InvalidFilter)
     def invalid_filter(error):
         return jsonify(error="invalid_filter", message=str(error)), 400
+
+    @app.get("/api/daily")
+    def daily():
+        frame = selected()
+        days = []
+        for day, group in frame.groupby(frame["timestamp"].str[:10]):
+            count = int(group["anomaly_label"].eq("Anomaly").sum())
+            days.append({"date": day, "samples": len(group), "anomalies": count,
+                         "anomaly_percent": round(100 * count / len(group), 2),
+                         "peak_pm25": float(group["pm25"].max())})
+        return jsonify(days)
 
     @app.get("/api/anomaly")
     def get_anomaly_data():

@@ -217,6 +217,12 @@ class FlaskDashboardApiTests(unittest.TestCase):
         self.assertIsNone(empty["average_pm25"])
         self.assertEqual(self.client.get("/api/summary?limit=1").get_json()["average_temperature"], 40)
 
+    def test_daily(self):
+        self.assertEqual(self.client.get("/api/daily").get_json(), [
+            {"date": "2026-01-01", "samples": 2, "anomalies": 1, "anomaly_percent": 50, "peak_pm25": 120}
+        ])
+        self.assertEqual(self.client.get("/api/daily?start=2027-01-01").get_json(), [])
+
 
 if __name__ == "__main__":
     unittest.main()
