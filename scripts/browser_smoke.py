@@ -1,0 +1,44 @@
+"""Exercise dashboard interactions in Chrome without an API server or CDN."""
+import csv
+import shutil
+from pathlib import Path
+
+import pandas as pd
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def exercise(browser, width, rows):
+    page = browser.new_page(viewport={"width": width, "height": 900})
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.route("https://cdn.jsdelivr.net/**", lambda route: route.abort())
+    summary = {"total_data": len(rows), "total_normal": 950, "total_anomaly": 50,
+               "average_temperature": 29, "average_co2": 500, "average_humidity": 79,
+               "average_pm25": 40, "average_noise": 50}
+    headers = {"Access-Control-Allow-Origin": "*"}
+    page.route("http://127.0.0.1:5000/api/**", lambda route: route.fulfill(
+        json=summary if "summary" in route.request.url else rows, headers=headers))
+    page.goto((ROOT / "frontend/index.html").as_uri())
+    page.wait_for_selector('#apiStatus[data-state="connected"]', timeout=8000)
+    assert page.evaluate("document.documentElement.scrollWidth") <= width
+    assert page.is_visible("#chartNotice")
+    page.click("#older")
+    assert "Page 2/" in page.inner_text("#tableCount")
+    page.select_option("#label", "Anomaly")
+    page.select_option("#dataLimit", "all")
+    assert page.locator("#dataTable tr").count() == 20
+    assert not errors, errors
+    page.close()
+    print(f"Dashboard smoke test passed at {width}px")
+
+
+if __name__ == "__main__":
+    data = pd.read_csv(ROOT / "ai_model/anomaly_result.csv").to_dict("records")
+    with sync_playwright() as playwright:
+        executable = shutil.which("google-chrome") or shutil.which("chromium")
+        browser = playwright.chromium.launch(executable_path=executable)
+        for viewport in (390, 1280):
+            exercise(browser, viewport, data)
+        browser.close()
