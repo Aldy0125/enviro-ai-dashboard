@@ -52,6 +52,13 @@ def validate_dataframes(
             if values.isna().any() or not np.isfinite(values.to_numpy(dtype=float)).all():
                 errors.append(f"{name}: {column} must contain finite numeric values")
 
+        humidity = pd.to_numeric(dataframe["humidity"], errors="coerce")
+        if not humidity.between(0, 100).all():
+            errors.append(f"{name}: humidity outside 0-100 percent")
+        for column in ("pm25", "co2", "light"):
+            if pd.to_numeric(dataframe[column], errors="coerce").lt(0).any():
+                errors.append(f"{name}: negative {column}")
+
         if name != "raw" and timestamps.duplicated().any():
             errors.append(f"{name}: duplicate sample timestamp")
         if not timestamps.isna().any() and not timestamps.is_monotonic_increasing:

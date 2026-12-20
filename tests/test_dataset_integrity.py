@@ -116,6 +116,14 @@ class DatasetIntegrityTests(unittest.TestCase):
         self.assertIn("clean: temperature differs from rounded raw records", errors)
         self.assertIn("clean: status changed during preprocessing", errors)
 
+    def test_physical_ranges(self):
+        raw, clean, anomaly = self.copies()
+        raw.loc[0, "humidity"] = 101
+        clean.loc[0, "pm25"] = -1
+        errors = validate_dataframes(raw, clean, anomaly)
+        self.assertIn("raw: humidity outside 0-100 percent", errors)
+        self.assertIn("clean: negative pm25", errors)
+
 
 if __name__ == "__main__":
     unittest.main()
