@@ -120,18 +120,19 @@ function renderTempHumidityChart(data) {
                     label: "Temperature (°C)",
                     data: temperature,
                     borderWidth: 2,
-                    tension: 0.35
+                    tension: 0
                 },
                 {
                     label: "Humidity (%)",
                     data: humidity,
                     borderWidth: 2,
-                    tension: 0.35
+                    tension: 0
                 }
             ]
         },
         options: {
             responsive: true,
+            animation: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? false : { duration: 250 },
             plugins: {
                 legend: { position: "top" }
             },
@@ -162,19 +163,20 @@ function renderAirQualityChart(data) {
                     label: "PM2.5",
                     data: pm25,
                     borderWidth: 2,
-                    tension: 0.35
+                    tension: 0
                 },
                 {
                     label: "CO2 (ppm)",
                     data: co2,
                     borderWidth: 2,
-                    tension: 0.35,
+                    tension: 0,
                     yAxisID: "y1"
                 }
             ]
         },
         options: {
             responsive: true,
+            animation: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? false : { duration: 250 },
             plugins: {
                 legend: { position: "top" }
             },
@@ -213,7 +215,7 @@ function renderAnomalyChart(data) {
                     label: "Temperature Trend",
                     data: temperature,
                     borderWidth: 2,
-                    tension: 0.35
+                    tension: 0
                 },
                 {
                     label: "Detected Anomaly",
@@ -227,6 +229,7 @@ function renderAnomalyChart(data) {
         },
         options: {
             responsive: true,
+            animation: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? false : { duration: 250 },
             plugins: {
                 legend: { position: "top" }
             },
