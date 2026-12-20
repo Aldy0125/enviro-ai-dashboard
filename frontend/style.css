@@ -290,3 +290,9 @@ thead { position: sticky; top: 0; }
 
 .table-section .filter-box { margin-bottom: 14px; }
 button:disabled { cursor: not-allowed; }
+
+.skip { position: absolute; top: -8rem; z-index: 2; padding: 12px; background: white; }
+.skip:focus { top: 4px; }
+:focus-visible { outline: 3px solid #0284c7; outline-offset: 3px; }
+.sidebar { overflow-y: auto; }
+.sidebar :focus-visible, .header :focus-visible { outline-color: #fde047; }
