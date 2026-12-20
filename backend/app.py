@@ -85,6 +85,8 @@ def create_app(test_config: dict | None = None) -> Flask:
             if not np.isfinite(dataframe[column]).all():
                 app.logger.error("Invalid sensor column: %s", column)
                 raise DatasetUnavailable
+        if "anomaly_label" in required_columns and not dataframe["anomaly_label"].isin(["Normal", "Anomaly"]).all():
+            raise DatasetUnavailable
         return dataframe
 
     def records(dataframe: pd.DataFrame):
