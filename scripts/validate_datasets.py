@@ -103,6 +103,16 @@ def validate_dataframes(
     if clean["environment_condition"].isna().any() or not set(clean["environment_condition"].dropna().unique()).issubset({"Normal", "Warning", "Unsafe"}):
         errors.append("clean: environment_condition contains an unsupported category")
 
+    original = raw.drop_duplicates(subset=sorted(RAW_COLUMNS)).reset_index(drop=True)
+    if len(clean) == len(original):
+        for column in NUMERIC_COLUMNS:
+            expected = pd.to_numeric(original[column], errors="coerce").round(2)
+            actual = pd.to_numeric(clean[column], errors="coerce").reset_index(drop=True)
+            if not actual.eq(expected).all():
+                errors.append(f"clean: {column} differs from rounded raw records")
+        if not original["status"].equals(clean["status"].reset_index(drop=True)):
+            errors.append("clean: status changed during preprocessing")
+
     allowed_labels = {"Normal", "Anomaly"}
     if anomaly["anomaly_label"].isna().any() or not set(anomaly["anomaly_label"].dropna().unique()).issubset(allowed_labels):
         errors.append("anomaly: anomaly_label contains an unsupported category")

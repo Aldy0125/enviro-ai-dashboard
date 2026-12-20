@@ -108,6 +108,14 @@ class DatasetIntegrityTests(unittest.TestCase):
         self.assertIn("anomaly: co2 differs from clean input", errors)
         self.assertIn("anomaly: air_quality differs from clean input", errors)
 
+    def test_raw_lineage(self):
+        raw, clean, anomaly = self.copies()
+        clean.loc[4, "temperature"] += 0.01
+        clean.loc[0, "status"] = "Poor"
+        errors = validate_dataframes(raw, clean, anomaly)
+        self.assertIn("clean: temperature differs from rounded raw records", errors)
+        self.assertIn("clean: status changed during preprocessing", errors)
+
 
 if __name__ == "__main__":
     unittest.main()
