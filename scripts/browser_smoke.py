@@ -29,6 +29,17 @@ def exercise(browser, width, rows):
     page.select_option("#label", "Anomaly")
     page.select_option("#dataLimit", "all")
     assert page.locator("#dataTable tr").count() == 20
+    with page.expect_download() as download:
+        page.click("#export")
+    with download.value.path().open(encoding="utf-8", newline="") as handle:
+        exported = list(csv.DictReader(handle))
+    expected = [r["timestamp"] for r in rows if r["anomaly_label"] == "Anomaly"]
+    assert [r["timestamp"] for r in exported] == expected
+    page.fill("#start", "2026-01-03")
+    page.fill("#end", "2026-01-01")
+    assert page.is_disabled("#export")
+    page.click("[type=reset]")
+    page.wait_for_selector("#dataTable tr")
     assert not errors, errors
     page.close()
     print(f"Dashboard smoke test passed at {width}px")
