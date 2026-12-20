@@ -124,6 +124,11 @@ def validate_dataframes(
     if anomaly["anomaly_label"].isna().any() or not set(anomaly["anomaly_label"].dropna().unique()).issubset(allowed_labels):
         errors.append("anomaly: anomaly_label contains an unsupported category")
 
+    if "decision_margin" in anomaly:
+        margin = pd.to_numeric(anomaly["decision_margin"], errors="coerce")
+        if not np.isfinite(margin).all() or not margin.lt(0).eq(anomaly["anomaly_label"].eq("Anomaly")).all():
+            errors.append("anomaly: invalid or inconsistent decision margin")
+
     scores = pd.to_numeric(anomaly["anomaly_score"], errors="coerce")
     if scores.isna().any() or not set(scores.unique()).issubset({-1, 1}):
         errors.append("anomaly: anomaly_score must contain only -1 or 1")

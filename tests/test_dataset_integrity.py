@@ -124,6 +124,13 @@ class DatasetIntegrityTests(unittest.TestCase):
         self.assertIn("raw: humidity outside 0-100 percent", errors)
         self.assertIn("clean: negative pm25", errors)
 
+    def test_margin(self):
+        raw, clean, anomaly = self.copies()
+        anomaly["decision_margin"] = anomaly["anomaly_score"] * 0.01
+        self.assertEqual(validate_dataframes(raw, clean, anomaly), [])
+        anomaly.loc[0, "decision_margin"] *= -1
+        self.assertIn("anomaly: invalid or inconsistent decision margin", validate_dataframes(raw, clean, anomaly))
+
 
 if __name__ == "__main__":
     unittest.main()
