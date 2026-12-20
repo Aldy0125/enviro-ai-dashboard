@@ -86,6 +86,14 @@ class DatasetIntegrityTests(unittest.TestCase):
             clean.loc[0, "hour"] = value
             self.assertTrue(any("hour values" in e for e in validate_dataframes(raw, clean, anomaly)))
 
+    def test_ordering(self):
+        raw, clean, anomaly = self.copies()
+        clean.loc[1, "timestamp"] = clean.loc[0, "timestamp"]
+        anomaly = anomaly.iloc[::-1]
+        errors = validate_dataframes(raw, clean, anomaly)
+        self.assertIn("clean: duplicate sample timestamp", errors)
+        self.assertIn("anomaly: timestamps must be chronological", errors)
+
 
 if __name__ == "__main__":
     unittest.main()

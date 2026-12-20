@@ -52,6 +52,11 @@ def validate_dataframes(
             if values.isna().any() or not np.isfinite(values.to_numpy(dtype=float)).all():
                 errors.append(f"{name}: {column} must contain finite numeric values")
 
+        if name != "raw" and timestamps.duplicated().any():
+            errors.append(f"{name}: duplicate sample timestamp")
+        if not timestamps.isna().any() and not timestamps.is_monotonic_increasing:
+            errors.append(f"{name}: timestamps must be chronological")
+
     if len(clean) > len(raw):
         errors.append("clean: row count cannot exceed raw dataset row count")
     if len(anomaly) != len(clean):
