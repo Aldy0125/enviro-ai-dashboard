@@ -158,6 +158,8 @@ def create_app(test_config: dict | None = None) -> Flask:
         if any(k not in allowed or len(request.args.getlist(k)) != 1 for k in request.args):
             raise ValueError("unknown or repeated filter")
         label = request.args.get("label")
+        if request.endpoint == "get_anomaly_data":
+            label = "Anomaly"
         if label is not None:
             if label not in ("Normal", "Anomaly"):
                 raise ValueError("label must be Normal or Anomaly")
@@ -200,9 +202,9 @@ def create_app(test_config: dict | None = None) -> Flask:
 
     @app.get("/api/anomaly")
     def get_anomaly_data():
-        dataframe = read_dataset("ANOMALY_DATA_PATH", ANOMALY_COLUMNS)
-        anomaly_dataframe = dataframe[dataframe["anomaly_label"] == "Anomaly"]
-        return jsonify(records(anomaly_dataframe))
+        if request.args.get("label", "Anomaly") != "Anomaly":
+            raise InvalidFilter("anomaly endpoint requires Anomaly")
+        return jsonify(records(selected()))
 
     @app.get("/api/visualization")
     def get_visualization_data():

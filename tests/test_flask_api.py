@@ -203,6 +203,14 @@ class FlaskDashboardApiTests(unittest.TestCase):
             res = self.client.get("/api/visualization?" + query)
             self.assertEqual(res.get_json()["error"], "invalid_filter")
 
+    def test_recent_anomalies(self):
+        frame = pd.read_csv(self.anomaly_path)
+        frame["anomaly_label"] = ["Anomaly", "Normal"]
+        frame.to_csv(self.anomaly_path, index=False)
+        rows = self.client.get("/api/anomaly?limit=1").get_json()
+        self.assertEqual(rows[0]["temperature"], 28)
+        self.assertEqual(self.client.get("/api/anomaly?label=Normal").status_code, 400)
+
 
 if __name__ == "__main__":
     unittest.main()
