@@ -175,6 +175,12 @@ class FlaskDashboardApiTests(unittest.TestCase):
         frame.to_csv(self.anomaly_path, index=False)
         self.assertEqual(self.client.get("/api/visualization").status_code, 503)
 
+    def test_limit(self):
+        rows = self.client.get("/api/visualization?limit=1").get_json()
+        self.assertEqual([r["temperature"] for r in rows], [40])
+        for invalid in ("0", "1.5", "10001", "-1", ""):
+            self.assertEqual(self.client.get("/api/visualization?limit=" + invalid).status_code, 400)
+
 
 if __name__ == "__main__":
     unittest.main()

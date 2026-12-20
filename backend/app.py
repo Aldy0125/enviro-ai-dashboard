@@ -8,7 +8,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from flask import Flask, jsonify
+from flask import Flask, jsonify, request
 from flask_cors import CORS
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
@@ -152,6 +152,28 @@ def create_app(test_config: dict | None = None) -> Flask:
             "max_co2": round(float(dataframe["co2"].max()), 2),
         })
 
+    def window(dataframe):
+        if "limit" in request.args:
+            raw = request.args["limit"]
+            if not raw.isascii() or not raw.isdigit() or len(raw) > 5 or not 1 <= int(raw) <= 10000:
+                raise ValueError("limit must be an integer from 1 to 10000")
+            dataframe = dataframe.tail(int(raw))
+        return dataframe
+
+    def selected():
+        frame = read_dataset("ANOMALY_DATA_PATH", ANOMALY_COLUMNS)
+        try:
+            return window(frame)
+        except ValueError as exc:
+            raise InvalidFilter(str(exc)) from exc
+
+    class InvalidFilter(Exception):
+        pass
+
+    @app.errorhandler(InvalidFilter)
+    def invalid_filter(error):
+        return jsonify(error="invalid_filter", message=str(error)), 400
+
     @app.get("/api/anomaly")
     def get_anomaly_data():
         dataframe = read_dataset("ANOMALY_DATA_PATH", ANOMALY_COLUMNS)
@@ -160,7 +182,7 @@ def create_app(test_config: dict | None = None) -> Flask:
 
     @app.get("/api/visualization")
     def get_visualization_data():
-        dataframe = read_dataset("ANOMALY_DATA_PATH", ANOMALY_COLUMNS)
+        dataframe = selected()
         selected_columns = [
             "timestamp",
             "temperature",
