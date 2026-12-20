@@ -191,6 +191,13 @@ class FlaskDashboardApiTests(unittest.TestCase):
         self.assertEqual(rows, [])
         self.assertEqual(self.client.get("/api/visualization?condition=Warning").get_json(), [])
 
+    def test_dates(self):
+        url = "/api/visualization?"
+        self.assertEqual(len(self.client.get(url + "start=2026-01-01&end=2026-01-01").get_json()), 2)
+        self.assertEqual(self.client.get(url + "start=2026-01-02").get_json(), [])
+        for query in ("start=bad", "end=2026-02-30", "start=2026-01-02&end=2026-01-01"):
+            self.assertEqual(self.client.get(url + query).status_code, 400)
+
 
 if __name__ == "__main__":
     unittest.main()

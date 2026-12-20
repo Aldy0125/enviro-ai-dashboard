@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+from datetime import date
 import logging
 import os
 from pathlib import Path
@@ -163,6 +164,16 @@ def create_app(test_config: dict | None = None) -> Flask:
             if condition not in ("Normal", "Warning", "Unsafe"):
                 raise ValueError("unsupported environment condition")
             dataframe = dataframe[dataframe["environment_condition"] == condition]
+        start, end = request.args.get("start"), request.args.get("end")
+        for value in (start, end):
+            if value is not None and date.fromisoformat(value).isoformat() != value:
+                raise ValueError("dates must use YYYY-MM-DD")
+        if start and end and start > end:
+            raise ValueError("start must not follow end")
+        if start:
+            dataframe = dataframe[dataframe["timestamp"].str[:10] >= start]
+        if end:
+            dataframe = dataframe[dataframe["timestamp"].str[:10] <= end]
         if "limit" in request.args:
             raw = request.args["limit"]
             if not raw.isascii() or not raw.isdigit() or len(raw) > 5 or not 1 <= int(raw) <= 10000:
