@@ -53,6 +53,7 @@ def train_anomaly_model(
     result = dataframe.copy()
     result["anomaly_score"] = predictions
     result["anomaly_label"] = np.where(predictions == -1, "Anomaly", "Normal")
+    result["decision_margin"] = model.decision_function(features)
     return result, model
 
 

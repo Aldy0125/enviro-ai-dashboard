@@ -87,6 +87,13 @@ class AnomalyModelTests(unittest.TestCase):
             with self.subTest(params=params), self.assertRaises(ValueError):
                 training.train_anomaly_model(pd.DataFrame(), **params)
 
+    def test_decision_margin_direction(self):
+        frame = pd.read_csv(ROOT / "dataset" / "clean_data.csv").head(100)
+        frame_copy = frame.copy()
+        result, _ = training.train_anomaly_model(frame, n_estimators=10)
+        self.assertTrue((result.decision_margin.lt(0) == result.anomaly_label.eq("Anomaly")).all())
+        pd.testing.assert_frame_equal(frame, frame_copy)
+
 
 if __name__ == "__main__":
     unittest.main()
