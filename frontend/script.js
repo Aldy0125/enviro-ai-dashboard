@@ -68,6 +68,12 @@ function getLimitedData() {
 function updateDashboard() {
     const data = getLimitedData();
 
+    const selection = document.getElementById("selection");
+    const start = document.getElementById("start").value;
+    const end = document.getElementById("end").value;
+    selection.textContent = data.length
+        ? data.length + " readings · " + data[0].timestamp + " — " + data.at(-1).timestamp
+        : start && end && end < start ? "The end date precedes the start date." : "No readings match these filters.";
     renderTempHumidityChart(data);
     renderAirQualityChart(data);
     renderAnomalyChart(data);

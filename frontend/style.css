@@ -265,3 +265,10 @@ tbody tr:hover {
         align-items: flex-start;
     }
 }
+
+#selection {
+    color: #475569;
+    margin-top: 16px;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+}
