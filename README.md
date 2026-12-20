@@ -165,9 +165,19 @@ The dashboard API listens on `http://127.0.0.1:5000`.
 | `/` | API status and endpoint list |
 | `/api/data/raw` | Raw environmental dataset |
 | `/api/data/clean` | Cleaned environmental dataset |
-| `/api/summary` | Summary statistics |
+| /api/summary | Summary statistics |
+| /api/daily | Daily sample counts, anomaly percentages and peak PM2.5 |
 | `/api/anomaly` | Anomaly records only |
 | `/api/visualization` | Data prepared for dashboard charts |
+
+### Query sensor history
+
+The summary, daily, visualization and anomaly endpoints accept inclusive start and end dates (YYYY-MM-DD), a label (Normal or Anomaly), a condition (Normal, Warning or Unsafe) and a limit from 1 to 10,000. Filters run before the most recent N samples are selected. Omitting limit includes all matches. The anomaly endpoint always requires the Anomaly label.
+
+    curl "http://127.0.0.1:5000/api/daily?start=2026-01-01&end=2026-01-03"
+    curl "http://127.0.0.1:5000/api/visualization?label=Anomaly&condition=Unsafe&limit=5"
+
+A valid empty window returns an empty array or a summary with zero counts and null statistics. Malformed, unknown or repeated filters return HTTP 400.
 
 By default, CORS permits the local Live Server origins `http://127.0.0.1:5500` and `http://localhost:5500`. Set `ENVIRO_CORS_ORIGINS` to a comma-separated allowlist to change this. The API returns a structured HTTP 503 response if a required dataset is missing or invalid. Flask debug mode is disabled by default; enable it only for local development with `FLASK_DEBUG=1`.
 
