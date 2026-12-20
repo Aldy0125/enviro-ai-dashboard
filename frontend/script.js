@@ -86,6 +86,7 @@ function updateDashboard() {
         const stats = readings.metrics(data);
         selection.textContent += " · " + stats.count + " flagged (" + stats.percent + "%) · Peak PM2.5 " + stats.peak;
     }
+    document.getElementById("export").disabled = !data.length;
     renderTable(data);
     const available = typeof Chart === "function";
     const notice = document.getElementById("chartNotice");
@@ -324,3 +325,12 @@ async function refreshDashboard() {
 
 document.getElementById("refresh").addEventListener("click", refreshDashboard);
 refreshDashboard();
+
+document.getElementById("export").addEventListener("click", () => {
+    const blob = new Blob([readings.csv(getLimitedData())], { type: "text/csv;charset=utf-8" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "enviro-readings.csv";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+});
