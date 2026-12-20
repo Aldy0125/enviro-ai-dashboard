@@ -40,6 +40,12 @@ def exercise(browser, width, rows):
     assert page.is_disabled("#export")
     page.click("[type=reset]")
     page.wait_for_selector("#dataTable tr")
+    page.route("**/api/summary", lambda route: route.fulfill(status=503, headers=headers))
+    page.click("#refresh")
+    page.wait_for_selector('#apiStatus[data-state="error"]', timeout=8000)
+    assert page.inner_text("#apiStatus") == "Summary unavailable"
+    assert page.inner_text("#totalData") == "—"
+    assert page.is_visible("#dataTable tr")
     assert not errors, errors
     page.close()
     print(f"Dashboard smoke test passed at {width}px")
