@@ -112,6 +112,12 @@ class DatasetPreprocessingTests(unittest.TestCase):
         self.assertEqual(environment_condition(warning), "Warning")
         self.assertEqual(environment_condition(unsafe), "Unsafe")
 
+    def test_infinite_readings(self):
+        raw = generate_dataset(num_rows=10)
+        raw.loc[0, "co2"] = float("inf")
+        with self.assertRaisesRegex(ValueError, "infinite"):
+            preprocess_dataframe(raw)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 DATA_DIR = Path(__file__).resolve().parent
@@ -49,7 +50,11 @@ def preprocess_dataframe(raw_dataframe: pd.DataFrame) -> pd.DataFrame:
         dataframe[column] = pd.to_numeric(dataframe[column], errors="coerce")
         if dataframe[column].isna().all():
             raise ValueError(f"{column} contains no usable numeric values")
+        if np.isinf(dataframe[column]).any():
+            raise ValueError(f"{column} contains infinite values")
         dataframe[column] = dataframe[column].fillna(dataframe[column].mean())
+        if not np.isfinite(dataframe[column]).all():
+            raise ValueError(f"{column} imputation produced non-finite values")
 
     dataframe = dataframe.drop_duplicates().reset_index(drop=True)
     if dataframe.empty:
