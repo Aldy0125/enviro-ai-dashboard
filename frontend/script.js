@@ -34,12 +34,12 @@ async function fetchSummary() {
         document.getElementById("avgNoise").textContent = summary.average_noise;
 
         generateInsight(summary);
-        setApiStatus("connected", "API Connected");
+        return true;
     } catch (error) {
         console.error("Failed to fetch summary:", error);
-        setApiStatus("error", "API Unavailable");
         document.getElementById("insightText").textContent =
             "Environmental summary is unavailable. Check that the Flask API is running and the dataset is valid.";
+        return false;
     }
 }
 
@@ -53,11 +53,12 @@ async function fetchVisualizationData() {
             start.max = end.max = visualizationData.at(-1).timestamp.slice(0, 10);
         }
         updateDashboard();
-        setApiStatus("connected", "API Connected");
+        return true;
     } catch (error) {
         console.error("Failed to fetch visualization data:", error);
-        setApiStatus("error", "API Unavailable");
-        document.getElementById("dataTable").replaceChildren();
+        visualizationData = [];
+        updateDashboard();
+        return false;
     }
 }
 
@@ -298,5 +299,12 @@ document.getElementById("filters").addEventListener("reset", () => queueMicrotas
 const filters = ["start", "end", "dataLimit", "label", "condition"];
 filters.forEach(id => document.getElementById(id).addEventListener("change", updateDashboard));
 
-fetchSummary();
-fetchVisualizationData();
+async function refreshDashboard() {
+    setApiStatus("loading", "Connecting…");
+    const [summary, series] = await Promise.all([fetchSummary(), fetchVisualizationData()]);
+    if (summary && series) setApiStatus("connected", "API connected");
+    else if (summary || series) setApiStatus("error", summary ? "Readings unavailable" : "Summary unavailable");
+    else setApiStatus("error", "API unavailable");
+}
+
+refreshDashboard();
