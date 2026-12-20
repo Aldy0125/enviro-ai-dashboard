@@ -244,12 +244,22 @@ function appendTextCell(row, value) {
     row.appendChild(cell);
 }
 
-function renderTable(data) {
+let page = 0;
+document.getElementById("older").addEventListener("click", () => renderTable(getLimitedData(), page + 1));
+document.getElementById("newer").addEventListener("click", () => renderTable(getLimitedData(), page - 1));
+
+function renderTable(data, requestedPage = 0) {
     const tableBody = document.getElementById("dataTable");
     tableBody.replaceChildren();
 
-    const latestData = data.slice(-20).reverse();
-    document.getElementById("tableCount").textContent = latestData.length + " of " + data.length + " readings · Newest first";
+    const pages = Math.max(1, Math.ceil(data.length / 20));
+    page = Math.max(0, Math.min(requestedPage, pages - 1));
+    const end = data.length - page * 20;
+    const latestData = data.slice(Math.max(0, end - 20), end).reverse();
+    document.getElementById("newer").disabled = page === 0;
+    document.getElementById("older").disabled = page + 1 === pages;
+    document.querySelector(".table-wrapper").scrollTop = 0;
+    document.getElementById("tableCount").textContent = "Page " + (page + 1) + "/" + pages + " · " + latestData.length + " of " + data.length + " readings · Newest first";
 
     latestData.forEach(item => {
         const row = document.createElement("tr");

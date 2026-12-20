@@ -287,3 +287,6 @@ button:disabled { opacity: .6; cursor: wait; }
 caption { text-align: left; padding-bottom: 12px; color: #475569; }
 .table-wrapper { max-height: 32rem; }
 thead { position: sticky; top: 0; }
+
+.table-section .filter-box { margin-bottom: 14px; }
+button:disabled { cursor: not-allowed; }
