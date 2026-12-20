@@ -82,6 +82,11 @@ class AnomalyModelTests(unittest.TestCase):
             self.assertEqual(len(pd.read_csv(output_path)), len(self.dataframe))
             self.assertTrue(hasattr(joblib.load(model_path), "estimators_"))
 
+    def test_invalid_training_parameters(self):
+        for params in ({"random_state": -1}, {"random_state": 2**32}, {"contamination": "auto"}):
+            with self.subTest(params=params), self.assertRaises(ValueError):
+                training.train_anomaly_model(pd.DataFrame(), **params)
+
 
 if __name__ == "__main__":
     unittest.main()

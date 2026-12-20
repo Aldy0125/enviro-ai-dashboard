@@ -24,12 +24,12 @@ def train_anomaly_model(
     n_estimators: int = 100,
 ) -> tuple[pd.DataFrame, IsolationForest]:
     """Fit Isolation Forest and return an annotated copy plus the fitted model."""
-    if not 0 < contamination <= 0.5:
+    if type(contamination) not in (int, float) or not 0 < contamination <= 0.5:
         raise ValueError("contamination must be greater than 0 and at most 0.5")
     if type(n_estimators) is not int or n_estimators < 1:
         raise ValueError("n_estimators must be a positive integer")
-    if type(random_state) is not int:
-        raise ValueError("random_state must be an integer")
+    if type(random_state) is not int or not 0 <= random_state < 2**32:
+        raise ValueError("random_state must be an integer in [0, 2**32)")
     if not isinstance(dataframe, pd.DataFrame):
         raise TypeError("dataframe must be a pandas DataFrame")
 
