@@ -35,6 +35,9 @@ jobs:
       - name: Validate committed dataset artifacts
         run: python scripts/validate_datasets.py
       - name: Check frontend JavaScript syntax
-        run: node --check frontend/script.js
+        run: |
+          node --check frontend/script.js
+          node --check frontend/readings.js
+          node --test tests/readings.test.js
       - name: Check patch whitespace
         run: git diff --check
