@@ -56,8 +56,9 @@ async function fetchVisualizationData() {
 }
 
 function getLimitedData() {
-    const limit = Number.parseInt(document.getElementById("dataLimit").value, 10);
-    return visualizationData.slice(-limit);
+    return readings.selectReadings(visualizationData, {
+        limit: document.getElementById("dataLimit").value
+    });
 }
 
 function updateDashboard() {

@@ -1,0 +1,14 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const readings = require("../frontend/readings.js");
+
+const rows = [
+    { timestamp: "2026-01-01 23:50:00", temperature: 28, anomaly_label: "Normal", environment_condition: "Warning" },
+    { timestamp: "2026-01-02 00:00:00", temperature: 34, anomaly_label: "Anomaly", environment_condition: "Unsafe" },
+    { timestamp: "2026-01-02 00:10:00", temperature: 30, anomaly_label: "Normal", environment_condition: "Normal" }
+];
+
+test("filter before selecting the last sample", () => {
+    assert.deepEqual(readings.selectReadings(rows, { limit: 1, label: "Anomaly" }), [rows[1]]);
+    assert.deepEqual(readings.selectReadings(rows, { limit: "all", condition: "Unsafe", label: "Normal" }), []);
+});
