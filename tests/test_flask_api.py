@@ -169,6 +169,12 @@ class FlaskDashboardApiTests(unittest.TestCase):
         frame.to_csv(self.anomaly_path, index=False)
         self.assertEqual(self.client.get("/api/summary").status_code, 503)
 
+    def test_bad_timestamp(self):
+        frame = pd.read_csv(self.anomaly_path)
+        frame.loc[0, "timestamp"] = "2026-02-30 00:00:00"
+        frame.to_csv(self.anomaly_path, index=False)
+        self.assertEqual(self.client.get("/api/visualization").status_code, 503)
+
 
 if __name__ == "__main__":
     unittest.main()

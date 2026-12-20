@@ -87,6 +87,11 @@ def create_app(test_config: dict | None = None) -> Flask:
                 raise DatasetUnavailable
         if "anomaly_label" in required_columns and not dataframe["anomaly_label"].isin(["Normal", "Anomaly"]).all():
             raise DatasetUnavailable
+        stamps = pd.to_datetime(dataframe["timestamp"], format="%Y-%m-%d %H:%M:%S", errors="coerce")
+        if stamps.isna().any():
+            raise DatasetUnavailable
+        if path_key != "RAW_DATA_PATH" and (not stamps.is_monotonic_increasing or stamps.duplicated().any()):
+            raise DatasetUnavailable
         return dataframe
 
     def records(dataframe: pd.DataFrame):
