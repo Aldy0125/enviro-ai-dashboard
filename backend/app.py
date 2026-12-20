@@ -131,10 +131,11 @@ def create_app(test_config: dict | None = None) -> Flask:
 
     @app.get("/api/summary")
     def get_summary():
-        dataframe = read_dataset(
-            "ANOMALY_DATA_PATH",
-            ANOMALY_COLUMNS | {"anomaly_label"},
-        )
+        dataframe = selected()
+        if dataframe.empty:
+            fields = {f"average_{c}": None for c in SUMMARY_NUMERIC_COLUMNS}
+            fields.update({f"max_{c}": None for c in ("temperature", "pm25", "co2")})
+            return jsonify(total_data=0, total_normal=0, total_anomaly=0, **fields)
         total_data = len(dataframe)
         total_normal = int((dataframe["anomaly_label"] == "Normal").sum())
         total_anomaly = int((dataframe["anomaly_label"] == "Anomaly").sum())
