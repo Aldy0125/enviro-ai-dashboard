@@ -56,6 +56,9 @@ def preprocess_dataframe(raw_dataframe: pd.DataFrame) -> pd.DataFrame:
         if not np.isfinite(dataframe[column]).all():
             raise ValueError(f"{column} imputation produced non-finite values")
 
+    if not dataframe["status"].isin(["Good", "Moderate", "Poor"]).all():
+        raise ValueError("unsupported sensor status")
+
     dataframe = dataframe.drop_duplicates().reset_index(drop=True)
     if dataframe.empty:
         raise ValueError("dataset contains no records after duplicate removal")

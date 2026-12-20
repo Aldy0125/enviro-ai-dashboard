@@ -118,6 +118,12 @@ class DatasetPreprocessingTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "infinite"):
             preprocess_dataframe(raw)
 
+    def test_sensor_status(self):
+        raw = generate_dataset(num_rows=5)
+        raw.loc[0, "status"] = None
+        with self.assertRaisesRegex(ValueError, "sensor status"):
+            preprocess_dataframe(raw)
+
 
 if __name__ == "__main__":
     unittest.main()
