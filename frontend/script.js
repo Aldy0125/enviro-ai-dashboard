@@ -301,7 +301,7 @@ function generateInsight(summary) {
         "to compare model predictions with the threshold rules.";
 }
 
-document.getElementById("filters").addEventListener("reset", () => queueMicrotask(updateDashboard));
+document.getElementById("filters").addEventListener("reset", () => setTimeout(updateDashboard, 0));
 const filters = ["start", "end", "dataLimit", "label", "condition"];
 filters.forEach(id => document.getElementById(id).addEventListener("change", updateDashboard));
 

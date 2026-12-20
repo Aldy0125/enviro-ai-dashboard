@@ -40,6 +40,10 @@ def exercise(browser, width, rows):
     assert page.is_disabled("#export")
     page.click("[type=reset]")
     page.wait_for_selector("#dataTable tr")
+    assert page.input_value("#start") == page.input_value("#end") == ""
+    assert page.input_value("#dataLimit") == "50"
+    assert page.input_value("#label") == ""
+    assert "50 readings" in page.inner_text("#selection")
     page.route("**/api/summary", lambda route: route.fulfill(status=503, headers=headers))
     page.click("#refresh")
     page.wait_for_selector('#apiStatus[data-state="error"]', timeout=8000)
