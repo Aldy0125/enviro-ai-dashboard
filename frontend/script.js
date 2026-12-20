@@ -46,6 +46,12 @@ async function fetchSummary() {
 async function fetchVisualizationData() {
     try {
         visualizationData = await fetchJson("/api/visualization");
+        const start = document.getElementById("start");
+        const end = document.getElementById("end");
+        if (visualizationData.length) {
+            start.min = end.min = visualizationData[0].timestamp.slice(0, 10);
+            start.max = end.max = visualizationData.at(-1).timestamp.slice(0, 10);
+        }
         updateDashboard();
         setApiStatus("connected", "API Connected");
     } catch (error) {
