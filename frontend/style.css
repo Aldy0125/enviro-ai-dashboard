@@ -272,3 +272,6 @@ tbody tr:hover {
     line-height: 1.5;
     font-variant-numeric: tabular-nums;
 }
+
+[hidden] { display: none !important; }
+#chartNotice { margin: 0 0 20px; color: #92400e; }

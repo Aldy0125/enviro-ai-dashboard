@@ -78,10 +78,19 @@ function updateDashboard() {
         const stats = readings.metrics(data);
         selection.textContent += " · " + stats.count + " flagged (" + stats.percent + "%) · Peak PM2.5 " + stats.peak;
     }
-    renderTempHumidityChart(data);
-    renderAirQualityChart(data);
-    renderAnomalyChart(data);
     renderTable(data);
+    const available = typeof Chart === "function";
+    const notice = document.getElementById("chartNotice");
+    notice.hidden = available || data.length === 0;
+    notice.textContent = available ? "" : "Charts could not load. The readings table remains available.";
+    for (const id of ["charts", "anomaly"]) {
+        document.getElementById(id).hidden = !available || !data.length;
+    }
+    if (available && data.length) {
+        renderTempHumidityChart(data);
+        renderAirQualityChart(data);
+        renderAnomalyChart(data);
+    }
 }
 
 function renderTempHumidityChart(data) {
