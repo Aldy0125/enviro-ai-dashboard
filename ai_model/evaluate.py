@@ -40,4 +40,7 @@ def metrics(truth, predicted):
     tp, fp, fn = result["tp"], result["fp"], result["fn"]
     result.update(precision=ratio(tp, tp + fp), recall=ratio(tp, tp + fn),
                   f1=ratio(2 * tp, 2 * tp + fp + fn))
+    tn = result["tn"]
+    result.update(false_alarm_rate=ratio(fp, fp + tn), specificity=ratio(tn, tn + fp),
+                  flagged_rate=ratio(tp + fp, len(truth)), prevalence=ratio(tp + fn, len(truth)))
     return result

@@ -39,3 +39,9 @@ class EvaluationTests(unittest.TestCase):
         self.assertIsNone(result["precision"])
         self.assertEqual(result["recall"], 0)
         self.assertIsNone(evaluate.metrics([False], [False])["f1"])
+
+    def test_false_alarm_rate(self):
+        result = evaluate.metrics([False, False, True], [False, True, True])
+        self.assertEqual(result["false_alarm_rate"], 0.5)
+        self.assertEqual(result["flagged_rate"], 0.666667)
+        self.assertEqual(result["specificity"], 0.5)
