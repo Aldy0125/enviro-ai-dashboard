@@ -138,3 +138,26 @@ def display(report):
         value = "n/a" if item["mean"] is None else f"{item['mean']:.4f}"
         lines.append(f"{key}: {value} ({item['valid_runs']} valid runs)")
     return "\n".join(lines)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--rows", type=int, default=1000)
+    parser.add_argument("--seeds", nargs="+", type=int, default=[42])
+    parser.add_argument("--holdout", type=float, default=0.25)
+    parser.add_argument("--trees", type=int, default=100)
+    parser.add_argument("--contamination", type=float, default=0.05)
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    try:
+        report = benchmark(args.seeds, num_rows=args.rows, fraction=args.holdout,
+                           contamination=args.contamination, trees=args.trees)
+        print(json.dumps(report, allow_nan=False, indent=2) if args.json else display(report))
+        return 0
+    except ValueError as error:
+        print(f"Evaluation error: {error}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

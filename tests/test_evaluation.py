@@ -89,3 +89,12 @@ class EvaluationTests(unittest.TestCase):
         text = evaluate.display(evaluate.benchmark([1], num_rows=100, trees=4))
         self.assertIn("1 | 75 | 25", text)
         self.assertIn("false_alarm_rate", text)
+
+    def test_cli(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        import json
+
+        with redirect_stdout(StringIO()) as out:
+            self.assertEqual(evaluate.main(["--rows", "100", "--trees", "5", "--json"]), 0)
+        self.assertEqual(json.loads(out.getvalue())["source"], "synthetic")
