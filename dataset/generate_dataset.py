@@ -17,6 +17,7 @@ def generate_labeled_dataset(
     num_rows: int = DEFAULT_ROWS,
     seed: int = DEFAULT_SEED,
     start_time: datetime = DEFAULT_START_TIME,
+    strength: float = 1.0,
 ) -> tuple[pd.DataFrame, np.ndarray]:
     """Generate reproducible environmental readings and injected anomalies."""
     if type(num_rows) is not int or num_rows <= 0:
@@ -25,6 +26,9 @@ def generate_labeled_dataset(
         raise ValueError("seed must fit an unsigned 32-bit integer")
     if not isinstance(start_time, datetime) or start_time.tzinfo is not None:
         raise ValueError("expected a timezone-naive start datetime")
+
+    if type(strength) not in (int, float) or not 0 < strength <= 1:
+        raise ValueError("strength must be in (0, 1]")
 
     rng = np.random.RandomState(seed)
     timestamps = [
@@ -42,11 +46,11 @@ def generate_labeled_dataset(
     anomaly_count = max(1, int(num_rows * 0.05))
     anomaly_indices = rng.choice(num_rows, size=anomaly_count, replace=False)
 
-    temperature[anomaly_indices] += rng.uniform(8, 15, size=anomaly_count)
-    humidity[anomaly_indices] += rng.uniform(15, 25, size=anomaly_count)
-    pm25[anomaly_indices] += rng.uniform(60, 120, size=anomaly_count)
-    co2[anomaly_indices] += rng.uniform(400, 800, size=anomaly_count)
-    noise[anomaly_indices] += rng.uniform(15, 30, size=anomaly_count)
+    temperature[anomaly_indices] += strength * rng.uniform(8, 15, size=anomaly_count)
+    humidity[anomaly_indices] += strength * rng.uniform(15, 25, size=anomaly_count)
+    pm25[anomaly_indices] += strength * rng.uniform(60, 120, size=anomaly_count)
+    co2[anomaly_indices] += strength * rng.uniform(400, 800, size=anomaly_count)
+    noise[anomaly_indices] += strength * rng.uniform(15, 30, size=anomaly_count)
 
     temperature = np.clip(temperature, 20, 45)
     humidity = np.clip(humidity, 35, 100)
@@ -81,7 +85,6 @@ def generate_dataset(
 ) -> pd.DataFrame:
     """Keep synthetic event labels separate from the public sensor schema."""
     return generate_labeled_dataset(num_rows, seed, start_time)[0]
-
 
 
 def main() -> int:

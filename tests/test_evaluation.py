@@ -98,3 +98,10 @@ class EvaluationTests(unittest.TestCase):
         with redirect_stdout(StringIO()) as out:
             self.assertEqual(evaluate.main(["--rows", "100", "--trees", "5", "--json"]), 0)
         self.assertEqual(json.loads(out.getvalue())["source"], "synthetic")
+
+    def test_strength(self):
+        full, truth = generate_labeled_dataset(200, 42)
+        mild, labels = generate_labeled_dataset(200, 42, strength=0.2)
+        np.testing.assert_array_equal(labels, truth)
+        pd.testing.assert_frame_equal(full[~labels], mild[~labels])
+        self.assertTrue((full.loc[truth, "pm25"] > mild.loc[truth, "pm25"]).all())
