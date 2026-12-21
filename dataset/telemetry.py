@@ -90,3 +90,10 @@ def ordered(rows):
             raise ValueError(f"conflicting reading {index}")
         samples[index] = row
     return [samples[n] for n in sorted(samples)]
+
+
+def check_clock(rows):
+    for a, b in zip(rows, rows[1:]):
+        seconds = (datetime.fromisoformat(b["timestamp"]) - datetime.fromisoformat(a["timestamp"])).total_seconds()
+        if seconds != 600 * (b["sequence"] - a["sequence"]):
+            raise ValueError(f"inconsistent clock at sequence {b['sequence']}")

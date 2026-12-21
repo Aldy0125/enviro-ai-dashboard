@@ -64,3 +64,10 @@ class ImportTests(unittest.TestCase):
         self.assertEqual([r["sequence"] for r in ingest.ordered(self.rows)], [1, 2, 3, 4, 5, 6, 8])
         with self.assertRaisesRegex(ValueError, "conflicting"):
             ingest.ordered([self.first, {**self.first, "light": 333}])
+
+    def test_clock(self):
+        rows = ingest.ordered(ingest.load(FIXTURE))
+        ingest.check_clock(rows)
+        rows[-1]["timestamp"] = rows[0]["timestamp"]
+        with self.assertRaisesRegex(ValueError, "clock"):
+            ingest.check_clock(rows)
