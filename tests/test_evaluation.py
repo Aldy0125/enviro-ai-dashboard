@@ -61,3 +61,9 @@ class EvaluationTests(unittest.TestCase):
         errors = evaluate.mistakes(rows, [False, True, True], [-0.05, 0.2, -0.1])
         self.assertEqual([r["kind"] for r in errors], ["miss", "false_alarm"])
         self.assertEqual(len(evaluate.mistakes(rows, [False]*3, [-1]*3, 1)), 1)
+
+    def test_experiment(self):
+        result = evaluate.experiment(200, seed=10, trees=5)
+        self.assertEqual(result["test_rows"], 50)
+        self.assertLess(result["train_end"], result["test_start"])
+        self.assertEqual(sum(result["metrics"][k] for k in ("tp", "tn", "fp", "fn")), 50)

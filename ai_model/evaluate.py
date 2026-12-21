@@ -87,3 +87,18 @@ def mistakes(test, truth, margins, limit=5):
     return [{"timestamp": test.iloc[i]["timestamp"].isoformat(),
              "kind": "false_alarm" if predicted[i] else "miss",
              "margin": round(float(scores[i]), 8)} for i in ordered[:limit]]
+
+
+def experiment(num_rows=1000, seed=42, fraction=0.25, contamination=0.05, trees=100):
+    train, test, truth = split(num_rows, seed, fraction)
+    if type(trees) is not int or not 1 <= trees <= 500:
+        raise ValueError("expected 1 to 500 trees")
+    _, model = train_anomaly_model(train, contamination, seed, trees)
+    margins = model.decision_function(test.loc[:, list(FEATURE_COLUMNS)])
+    predicted = margins < 0
+    return {"seed": seed, "trees": trees, "contamination": contamination,
+            "train_rows": len(train), "test_rows": len(test),
+            "train_end": train.timestamp.iloc[-1].isoformat(),
+            "test_start": test.timestamp.iloc[0].isoformat(),
+            "metrics": metrics(truth, predicted), "ranking": ranking(truth, margins),
+            "events": episodes(truth, predicted), "mistakes": mistakes(test, truth, margins)}
