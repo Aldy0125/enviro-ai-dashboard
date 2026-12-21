@@ -119,3 +119,10 @@ def aggregate(runs):
                             "mean": round(float(np.mean(values)), 6) if values else None,
                             "std": round(float(np.std(values)), 6) if values else None}
     return summary
+
+
+def benchmark(seeds, **settings):
+    if not 1 <= len(seeds) <= 10 or len(set(seeds)) != len(seeds):
+        raise ValueError("choose one to ten distinct seeds")
+    runs = [experiment(seed=seed, **settings) for seed in seeds]
+    return {"source": "synthetic", "runs": runs, "summary": aggregate(runs)}

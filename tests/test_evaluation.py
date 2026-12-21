@@ -78,3 +78,9 @@ class EvaluationTests(unittest.TestCase):
         run = evaluate.experiment(80, trees=2)
         run["metrics"]["precision"] = None
         self.assertEqual(evaluate.aggregate([run])["precision"], {"valid_runs": 0, "mean": None, "std": None})
+
+    def test_repeat(self):
+        a = evaluate.benchmark([1, 2], num_rows=100, trees=3)
+        self.assertEqual(a, evaluate.benchmark([1, 2], num_rows=100, trees=3))
+        with self.assertRaises(ValueError):
+            evaluate.benchmark([1, 1])
