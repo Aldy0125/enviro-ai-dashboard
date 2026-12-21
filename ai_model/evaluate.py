@@ -11,12 +11,12 @@ from dataset.generate_dataset import generate_labeled_dataset
 from .train_anomaly_model import FEATURE_COLUMNS, train_anomaly_model
 
 
-def split(num_rows, seed, fraction=0.25):
+def split(num_rows, seed, fraction=0.25, strength=1.0):
     if type(num_rows) is not int or not 40 <= num_rows <= 50000:
         raise ValueError("sample count must be between 40 and 50000")
     if not 0.1 <= fraction <= 0.5:
         raise ValueError("holdout fraction must be between 0.1 and 0.5")
-    data, truth = generate_labeled_dataset(num_rows, seed)
+    data, truth = generate_labeled_dataset(num_rows, seed, strength=strength)
     cut = num_rows - math.ceil(num_rows * fraction)
     return data.iloc[:cut].copy(), data.iloc[cut:].copy(), truth[cut:]
 
@@ -89,15 +89,15 @@ def mistakes(test, truth, margins, limit=5):
              "margin": round(float(scores[i]), 8)} for i in ordered[:limit]]
 
 
-def experiment(num_rows=1000, seed=42, fraction=0.25, contamination=0.05, trees=100):
-    train, test, truth = split(num_rows, seed, fraction)
+def experiment(num_rows=1000, seed=42, fraction=0.25, contamination=0.05, trees=100, strength=1.0):
+    train, test, truth = split(num_rows, seed, fraction, strength)
     if type(trees) is not int or not 1 <= trees <= 500:
         raise ValueError("expected 1 to 500 trees")
     _, model = train_anomaly_model(train, contamination, seed, trees)
     margins = model.decision_function(test.loc[:, list(FEATURE_COLUMNS)])
     predicted = margins < 0
     baseline = test["status"].eq("Poor").to_numpy()
-    return {"seed": seed, "trees": trees, "contamination": contamination,
+    return {"seed": seed, "strength": strength, "trees": trees, "contamination": contamination,
             "train_rows": len(train), "test_rows": len(test),
             "train_end": train.timestamp.iloc[-1].isoformat(),
             "test_start": test.timestamp.iloc[0].isoformat(),
@@ -129,7 +129,8 @@ def benchmark(seeds, **settings):
 
 
 def display(report):
-    lines = ["Synthetic chronological holdout", "Seed | Train | Test | TP | FP | FN | TN"]
+    scale = report["runs"][0]["strength"]
+    lines = [f"Synthetic chronological holdout · strength {scale}", "Seed | Train | Test | TP | FP | FN | TN"]
     for run in report["runs"]:
         m = run["metrics"]
         lines.append(f"{run['seed']} | {run['train_rows']} | {run['test_rows']} | "
@@ -147,11 +148,12 @@ def main(argv=None):
     parser.add_argument("--holdout", type=float, default=0.25)
     parser.add_argument("--trees", type=int, default=100)
     parser.add_argument("--contamination", type=float, default=0.05)
+    parser.add_argument("--strength", type=float, default=1.0, help="injection scale in (0, 1]")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
     try:
         report = benchmark(args.seeds, num_rows=args.rows, fraction=args.holdout,
-                           contamination=args.contamination, trees=args.trees)
+                           contamination=args.contamination, trees=args.trees, strength=args.strength)
         print(json.dumps(report, allow_nan=False, indent=2) if args.json else display(report))
         return 0
     except ValueError as error:

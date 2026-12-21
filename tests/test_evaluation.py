@@ -105,3 +105,10 @@ class EvaluationTests(unittest.TestCase):
         np.testing.assert_array_equal(labels, truth)
         pd.testing.assert_frame_equal(full[~labels], mild[~labels])
         self.assertTrue((full.loc[truth, "pm25"] > mild.loc[truth, "pm25"]).all())
+
+    def test_scale(self):
+        result = evaluate.experiment(150, seed=3, trees=6, strength=0.25)
+        self.assertEqual(result["strength"], 0.25)
+        for strength in (0, -1, 2, float("nan")):
+            with self.assertRaises(ValueError):
+                evaluate.split(100, 1, strength=strength)
