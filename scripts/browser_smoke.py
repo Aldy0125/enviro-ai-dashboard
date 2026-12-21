@@ -14,7 +14,8 @@ def exercise(browser, width, rows):
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.route("https://cdn.jsdelivr.net/**", lambda route: route.abort())
-    summary = {"total_data": len(rows), "total_normal": 950, "total_anomaly": 50,
+    summary = {"source": "imported" if width == 390 else "synthetic",
+               "total_data": len(rows), "total_normal": 950, "total_anomaly": 50,
                "average_temperature": 29, "average_co2": 500, "average_humidity": 79,
                "average_pm25": 40, "average_noise": 50}
     headers = {"Access-Control-Allow-Origin": "*"}
@@ -23,6 +24,8 @@ def exercise(browser, width, rows):
     page.goto((ROOT / "frontend/index.html").as_uri())
     page.wait_for_selector('#apiStatus[data-state="connected"]', timeout=8000)
     assert page.evaluate("document.documentElement.scrollWidth") <= width
+    expected_source = "Imported sensor capture · UTC" if width == 390 else "Full dataset summary · Simulated readings"
+    assert page.inner_text("#sourceLabel") == expected_source
     assert page.is_visible("#chartNotice")
     page.click("#older")
     assert "Page 2/" in page.inner_text("#tableCount")
@@ -48,6 +51,7 @@ def exercise(browser, width, rows):
     page.click("#refresh")
     page.wait_for_selector('#apiStatus[data-state="error"]', timeout=8000)
     assert page.inner_text("#apiStatus") == "Summary unavailable"
+    assert page.inner_text("#sourceLabel") == "Source unavailable"
     assert page.inner_text("#totalData") == "—"
     assert page.is_visible("#dataTable tr")
     assert not errors, errors
