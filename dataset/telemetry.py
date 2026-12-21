@@ -29,4 +29,9 @@ def parse(line):
         raise ValueError("unexpected sensor fields")
     if type(row["version"]) is not int or row["version"] != 1:
         raise ValueError("unsupported sensor version")
+    name = row["device"]
+    if not isinstance(name, str) or name == "collector" or not re.fullmatch(r"[a-z][a-z0-9-]{0,30}", name):
+        raise ValueError("invalid device identity")
+    if type(row["sequence"]) is not int or not 1 <= row["sequence"] <= 2**31 - 1:
+        raise ValueError("invalid sequence")
     return row
