@@ -77,3 +77,15 @@ Each line must contain version, device, sequence, timestamp, temperature, humidi
 For a fleet file, pass --device lab-east or another single device. With no --expected value, the highest received sequence determines the denominator. Include the original sample count to detect losses at the end. Loss limits apply to training. The inspection command only describes delivery.
 
 The reader caps input at 32 MiB, 65,536 messages, 4,096 bytes per line and 32 devices. Conflicting messages for one device and sequence are rejected. Identical repeats contribute to the duplicate count.
+
+## Bundle lifecycle
+
+An import creates a new directory containing raw_data.csv, clean_data.csv, anomaly_result.csv and delivery.json. The last file records the selected sensor, delivery counts, UTC and the number of flagged records. The exporter validates the CSV files before publication. Use a different directory for each run. The imports folder is ignored by Git.
+
+The model fits the imported data and annotates that same capture. Use these labels for exploration. To measure detection performance on future samples, use the [holdout evaluator](../ai_model/README.md). The seven-row fixture is a file-transfer test and is too small to establish model quality.
+
+To inspect a two-day simulation, generate lab-east.jsonl using the transfer example in the network repository, then run the following command from this repository with the capture path adjusted to its location.
+
+    python -m dataset.telemetry lab-east.jsonl --device lab-east --expected 288 --max-loss 0 --output imports/east
+
+The expected output includes 288 unique samples, no missing readings and no duplicates. Compare the elevated PM2.5 interval at samples 200–205 with the model flags.
