@@ -72,6 +72,7 @@ class FlaskDashboardApiTests(unittest.TestCase):
         self.assertEqual(summary.status_code, 200)
         self.assertEqual(raw.status_code, 200)
         self.assertEqual(clean.status_code, 200)
+        self.assertEqual(summary.get_json()["source"], "synthetic")
         self.assertEqual(summary.get_json()["total_data"], 1000)
         self.assertEqual(len(raw.get_json()), 1000)
         self.assertEqual(len(clean.get_json()), 1000)
@@ -239,6 +240,7 @@ class FlaskDashboardApiTests(unittest.TestCase):
         save(folder, *prepare(ROOT / "tests/fixtures/campus.jsonl"))
         with patch.dict("os.environ", {"ENVIRO_DATA_DIR": str(folder)}):
             client = create_app().test_client()
+        self.assertEqual(client.get("/api/summary").get_json()["source"], "imported")
         self.assertEqual(client.get("/api/summary").get_json()["total_data"], 7)
         self.assertEqual(client.get("/api/daily").get_json()[0]["samples"], 7)
         self.assertEqual(len(client.get("/api/visualization?condition=Unsafe").get_json()), 2)

@@ -45,6 +45,7 @@ def _default_cors_origins() -> list[str]:
 def create_app(test_config: dict | None = None) -> Flask:
     app = Flask(__name__)
     app.config.from_mapping(
+        DATA_SOURCE="synthetic",
         RAW_DATA_PATH=str(RAW_DATA_PATH),
         CLEAN_DATA_PATH=str(CLEAN_DATA_PATH),
         ANOMALY_DATA_PATH=str(ANOMALY_DATA_PATH),
@@ -54,6 +55,7 @@ def create_app(test_config: dict | None = None) -> Flask:
     if bundle:
         folder = Path(bundle)
         app.config.update(
+            DATA_SOURCE="imported",
             RAW_DATA_PATH=str(folder / "raw_data.csv"),
             CLEAN_DATA_PATH=str(folder / "clean_data.csv"),
             ANOMALY_DATA_PATH=str(folder / "anomaly_result.csv"),
@@ -144,12 +146,13 @@ def create_app(test_config: dict | None = None) -> Flask:
         if dataframe.empty:
             fields = {f"average_{c}": None for c in SUMMARY_NUMERIC_COLUMNS}
             fields.update({f"max_{c}": None for c in ("temperature", "pm25", "co2")})
-            return jsonify(total_data=0, total_normal=0, total_anomaly=0, **fields)
+            return jsonify(source=app.config["DATA_SOURCE"], total_data=0, total_normal=0, total_anomaly=0, **fields)
         total_data = len(dataframe)
         total_normal = int((dataframe["anomaly_label"] == "Normal").sum())
         total_anomaly = int((dataframe["anomaly_label"] == "Anomaly").sum())
 
         return jsonify({
+            "source": app.config["DATA_SOURCE"],
             "total_data": total_data,
             "total_normal": total_normal,
             "total_anomaly": total_anomaly,
