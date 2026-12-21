@@ -119,3 +119,16 @@ def raw_frame(data):
     conditions = frame.apply(environment_condition, axis=1)
     frame["status"] = conditions.map({"Normal": "Good", "Warning": "Moderate", "Unsafe": "Poor"})
     return frame
+
+
+def prepare(path, device=None, expected=None):
+    from ai_model.train_anomaly_model import train_anomaly_model
+
+    rows, stats = delivery(load(path), device, expected)
+    if len(rows) < 2:
+        raise ValueError("at least two unique samples required")
+    raw = raw_frame(rows)
+    clean = preprocess_dataframe(raw)
+    scored, _ = train_anomaly_model(clean)
+    stats["flagged"] = int(scored["anomaly_label"].eq("Anomaly").sum())
+    return (raw, clean, scored), stats

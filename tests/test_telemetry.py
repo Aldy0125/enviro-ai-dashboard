@@ -84,3 +84,9 @@ class ImportTests(unittest.TestCase):
         self.assertEqual(raw.shape, (7, 8))
         self.assertEqual(raw["status"].eq("Poor").sum(), 2)
         self.assertNotIn("sequence", raw.columns)
+
+    def test_train(self):
+        frames, stats = ingest.prepare(FIXTURE)
+        self.assertEqual(len(frames[-1]), stats["unique"])
+        self.assertIn("decision_margin", frames[-1].columns)
+        self.assertNotIn("anomaly_label", frames[1].columns)
