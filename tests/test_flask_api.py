@@ -231,6 +231,18 @@ class FlaskDashboardApiTests(unittest.TestCase):
             self.assertEqual(Path(app.config["RAW_DATA_PATH"]), self.root / "raw_data.csv")
             self.assertEqual(app.test_client().get("/api/summary").status_code, 503)
 
+    def test_bundle_end_to_end(self):
+        from unittest.mock import patch
+        from dataset.telemetry import prepare, save
+
+        folder = self.root / "import"
+        save(folder, *prepare(ROOT / "tests/fixtures/campus.jsonl"))
+        with patch.dict("os.environ", {"ENVIRO_DATA_DIR": str(folder)}):
+            client = create_app().test_client()
+        self.assertEqual(client.get("/api/summary").get_json()["total_data"], 7)
+        self.assertEqual(client.get("/api/daily").get_json()[0]["samples"], 7)
+        self.assertEqual(len(client.get("/api/visualization?condition=Unsafe").get_json()), 2)
+
 
 if __name__ == "__main__":
     unittest.main()
