@@ -223,6 +223,14 @@ class FlaskDashboardApiTests(unittest.TestCase):
         ])
         self.assertEqual(self.client.get("/api/daily?start=2027-01-01").get_json(), [])
 
+    def test_bundle_paths(self):
+        from unittest.mock import patch
+
+        with patch.dict("os.environ", {"ENVIRO_DATA_DIR": str(self.root)}):
+            app = create_app()
+            self.assertEqual(Path(app.config["RAW_DATA_PATH"]), self.root / "raw_data.csv")
+            self.assertEqual(app.test_client().get("/api/summary").status_code, 503)
+
 
 if __name__ == "__main__":
     unittest.main()

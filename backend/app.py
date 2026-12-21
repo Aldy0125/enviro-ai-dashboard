@@ -50,6 +50,14 @@ def create_app(test_config: dict | None = None) -> Flask:
         ANOMALY_DATA_PATH=str(ANOMALY_DATA_PATH),
         CORS_ORIGINS=_default_cors_origins(),
     )
+    bundle = os.getenv("ENVIRO_DATA_DIR")
+    if bundle:
+        folder = Path(bundle)
+        app.config.update(
+            RAW_DATA_PATH=str(folder / "raw_data.csv"),
+            CLEAN_DATA_PATH=str(folder / "clean_data.csv"),
+            ANOMALY_DATA_PATH=str(folder / "anomaly_result.csv"),
+        )
     if test_config:
         app.config.update(test_config)
 
