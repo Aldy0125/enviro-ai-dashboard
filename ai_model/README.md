@@ -65,3 +65,14 @@ New training runs save decision_margin alongside the existing anomaly_score and 
 - The model sees six sensor features. The dashboard uses temperature as the vertical coordinate for markers. It cannot infer which feature caused a prediction.
 
 After retraining, run python scripts/validate_datasets.py from the repository root. It compares labels, margins and input fields before a new CSV is used in the dashboard.
+
+## Chronological evaluation
+
+From the repository root, run the evaluator on repeated synthetic histories.
+
+    python -m ai_model.evaluate --seeds 7 42 123
+    python -m ai_model.evaluate --seeds 7 42 123 --paired --strength 0.25 --json
+
+The default split fits the first 750 of 1,000 samples and scores the remaining 250. The generator stores the injected event mask separately. Training uses only the six numeric sensor channels. The Poor status baseline runs on the same holdout. Evaluation leaves the committed CSV and pickle artifacts untouched.
+
+A paired run uses identical random seeds for full and weaker injections. Each scale has its own fitted model. Changes are scaled minus full and use only pairs with defined metrics. Choose the signal strength before evaluating. Tuning on this holdout would make it unsuitable for a final performance estimate.
