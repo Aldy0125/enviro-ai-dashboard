@@ -218,6 +218,26 @@ The top cards describe all simulated samples. Choose a date range, model label a
 
 If the chart CDN is unavailable, filters, pagination and CSV download still work. Use Refresh data to retry both API requests.
 
+## Try a campus sensor capture
+
+From the repository root, create a private test bundle and launch Flask using the new folder. The [import guide](dataset/README.md) explains the fixture and the simulator integration.
+
+    python -m dataset.telemetry tests/fixtures/campus.jsonl --expected 8 --output imports/example
+
+In Windows PowerShell, start the API with the following commands.
+
+    $env:ENVIRO_DATA_DIR = "imports/example"
+    python backend/app.py
+
+After stopping Flask, run Remove-Item Env:ENVIRO_DATA_DIR to restore the normal dataset for future launches. On Linux or WSL, use a command-scoped variable.
+
+    ENVIRO_DATA_DIR=imports/example python backend/app.py
+
+Open the usual dashboard. Check for the imported UTC label and seven total readings. The [model evaluation guide](ai_model/README.md) explains how to test performance using separate training and holdout data.
+
+    python -m ai_model.evaluate --paired --strength 0.25 --seeds 7 42 123
+
+
 ## Run tests
 
 From the repository root:
