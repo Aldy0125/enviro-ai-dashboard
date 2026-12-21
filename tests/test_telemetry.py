@@ -33,3 +33,9 @@ class ImportTests(unittest.TestCase):
         for field, value in [("device", "collector"), ("device", "foo/#"), ("sequence", 0), ("sequence", True)]:
             with self.assertRaises(ValueError):
                 ingest.parse(json.dumps({**self.first, field: value}))
+
+    def test_time(self):
+        self.assertEqual(ingest.parse(json.dumps(self.first))["timestamp"], "2026-01-01 00:10:00")
+        for invalid in ("2026-01-01", "2026-02-30T00:00:00Z", "2026-01-01T00:00:00+07:00"):
+            with self.assertRaises(ValueError):
+                ingest.parse(json.dumps({**self.first, "timestamp": invalid}))

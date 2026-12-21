@@ -34,4 +34,11 @@ def parse(line):
         raise ValueError("invalid device identity")
     if type(row["sequence"]) is not int or not 1 <= row["sequence"] <= 2**31 - 1:
         raise ValueError("invalid sequence")
+    stamp = row["timestamp"]
+    if not isinstance(stamp, str) or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z", stamp):
+        raise ValueError("invalid UTC timestamp")
+    when = datetime.strptime(stamp, "%Y-%m-%dT%H:%M:%SZ")
+    if not 1678 <= when.year <= 2261:
+        raise ValueError("timestamp outside dashboard range")
+    row["timestamp"] = when.isoformat(sep=" ")
     return row
