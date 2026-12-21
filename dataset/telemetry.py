@@ -167,9 +167,16 @@ def main(argv=None):
     parser.add_argument("capture", type=Path)
     parser.add_argument("--device")
     parser.add_argument("--expected", type=int)
-    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--output", type=Path)
+    parser.add_argument("--inspect", action="store_true", help="check delivery without fitting or writing")
     args = parser.parse_args(argv)
     try:
+        if args.inspect == bool(args.output):
+            raise ValueError("choose either --inspect or --output")
+        if args.inspect:
+            _, stats = delivery(load(args.capture), args.device, args.expected)
+            print(json.dumps(stats, indent=2))
+            return 0
         frames, stats = prepare(args.capture, args.device, args.expected)
         save(args.output, frames, stats)
         print(json.dumps(stats, indent=2))

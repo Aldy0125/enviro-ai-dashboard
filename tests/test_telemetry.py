@@ -110,3 +110,9 @@ class ImportTests(unittest.TestCase):
             status = ingest.main([str(FIXTURE), "--output", str(self.folder)])
         self.assertEqual(status, 0)
         self.assertEqual(json.loads(output.getvalue())["unique"], 7)
+
+    def test_inspect(self):
+        with redirect_stdout(StringIO()) as output:
+            self.assertEqual(ingest.main([str(FIXTURE), "--inspect", "--expected", "10"]), 0)
+        self.assertEqual(json.loads(output.getvalue())["missing"], 3)
+        self.assertFalse(self.folder.exists())
