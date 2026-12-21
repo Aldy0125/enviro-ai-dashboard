@@ -96,9 +96,11 @@ def experiment(num_rows=1000, seed=42, fraction=0.25, contamination=0.05, trees=
     _, model = train_anomaly_model(train, contamination, seed, trees)
     margins = model.decision_function(test.loc[:, list(FEATURE_COLUMNS)])
     predicted = margins < 0
+    baseline = test["status"].eq("Poor").to_numpy()
     return {"seed": seed, "trees": trees, "contamination": contamination,
             "train_rows": len(train), "test_rows": len(test),
             "train_end": train.timestamp.iloc[-1].isoformat(),
             "test_start": test.timestamp.iloc[0].isoformat(),
+            "poor_status_baseline": metrics(truth, baseline),
             "metrics": metrics(truth, predicted), "ranking": ranking(truth, margins),
             "events": episodes(truth, predicted), "mistakes": mistakes(test, truth, margins)}

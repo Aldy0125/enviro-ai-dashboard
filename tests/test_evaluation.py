@@ -67,3 +67,9 @@ class EvaluationTests(unittest.TestCase):
         self.assertEqual(result["test_rows"], 50)
         self.assertLess(result["train_end"], result["test_start"])
         self.assertEqual(sum(result["metrics"][k] for k in ("tp", "tn", "fp", "fn")), 50)
+
+    def test_baseline(self):
+        result = evaluate.experiment(200, seed=12, trees=4)
+        _, test, truth = evaluate.split(200, 12)
+        expected = evaluate.metrics(truth, test["status"].eq("Poor").to_numpy())
+        self.assertEqual(result["poor_status_baseline"], expected)
