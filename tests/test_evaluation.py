@@ -73,3 +73,8 @@ class EvaluationTests(unittest.TestCase):
         _, test, truth = evaluate.split(200, 12)
         expected = evaluate.metrics(truth, test["status"].eq("Poor").to_numpy())
         self.assertEqual(result["poor_status_baseline"], expected)
+
+    def test_aggregate(self):
+        run = evaluate.experiment(80, trees=2)
+        run["metrics"]["precision"] = None
+        self.assertEqual(evaluate.aggregate([run])["precision"], {"valid_runs": 0, "mean": None, "std": None})

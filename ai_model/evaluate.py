@@ -104,3 +104,18 @@ def experiment(num_rows=1000, seed=42, fraction=0.25, contamination=0.05, trees=
             "poor_status_baseline": metrics(truth, baseline),
             "metrics": metrics(truth, predicted), "ranking": ranking(truth, margins),
             "events": episodes(truth, predicted), "mistakes": mistakes(test, truth, margins)}
+
+
+def aggregate(runs):
+    if not runs:
+        raise ValueError("no evaluation results")
+    summary = {}
+    for section, keys in (("metrics", ["precision", "recall", "f1", "false_alarm_rate"]),
+                          ("ranking", ["roc_auc", "average_precision"]),
+                          ("events", ["event_recall", "mean_delay_samples"])):
+        for key in keys:
+            values = [r[section][key] for r in runs if r[section][key] is not None]
+            summary[key] = {"valid_runs": len(values),
+                            "mean": round(float(np.mean(values)), 6) if values else None,
+                            "std": round(float(np.std(values)), 6) if values else None}
+    return summary
