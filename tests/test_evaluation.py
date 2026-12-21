@@ -84,3 +84,8 @@ class EvaluationTests(unittest.TestCase):
         self.assertEqual(a, evaluate.benchmark([1, 2], num_rows=100, trees=3))
         with self.assertRaises(ValueError):
             evaluate.benchmark([1, 1])
+
+    def test_display(self):
+        text = evaluate.display(evaluate.benchmark([1], num_rows=100, trees=4))
+        self.assertIn("1 | 75 | 25", text)
+        self.assertIn("false_alarm_rate", text)

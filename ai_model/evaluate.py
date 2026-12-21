@@ -126,3 +126,15 @@ def benchmark(seeds, **settings):
         raise ValueError("choose one to ten distinct seeds")
     runs = [experiment(seed=seed, **settings) for seed in seeds]
     return {"source": "synthetic", "runs": runs, "summary": aggregate(runs)}
+
+
+def display(report):
+    lines = ["Synthetic chronological holdout", "Seed | Train | Test | TP | FP | FN | TN"]
+    for run in report["runs"]:
+        m = run["metrics"]
+        lines.append(f"{run['seed']} | {run['train_rows']} | {run['test_rows']} | "
+                     f"{m['tp']} | {m['fp']} | {m['fn']} | {m['tn']}")
+    for key, item in report["summary"].items():
+        value = "n/a" if item["mean"] is None else f"{item['mean']:.4f}"
+        lines.append(f"{key}: {value} ({item['valid_runs']} valid runs)")
+    return "\n".join(lines)
