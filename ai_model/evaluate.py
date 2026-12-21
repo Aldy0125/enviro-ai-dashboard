@@ -44,3 +44,14 @@ def metrics(truth, predicted):
     result.update(false_alarm_rate=ratio(fp, fp + tn), specificity=ratio(tn, tn + fp),
                   flagged_rate=ratio(tp + fp, len(truth)), prevalence=ratio(tp + fn, len(truth)))
     return result
+
+
+def ranking(truth, margins):
+    margins = np.asarray(margins, dtype=float)
+    if margins.ndim != 1 or not np.isfinite(margins).all():
+        raise ValueError("expected finite model margins")
+    confusion(truth, margins < 0)
+    if len(np.unique(truth)) < 2:
+        return {"roc_auc": None, "average_precision": None}
+    return {"roc_auc": round(float(roc_auc_score(truth, -margins)), 6),
+            "average_precision": round(float(average_precision_score(truth, -margins)), 6)}
