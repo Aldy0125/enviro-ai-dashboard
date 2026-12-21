@@ -97,3 +97,10 @@ class ImportTests(unittest.TestCase):
         self.assertEqual(json.loads((self.folder / "delivery.json").read_text()), stats)
         with self.assertRaises(FileExistsError):
             ingest.save(self.folder, frames, stats)
+
+    def test_bad_bundle(self):
+        frames, stats = ingest.prepare(FIXTURE)
+        frames[-1].loc[0, "temperature"] = 80
+        with self.assertRaisesRegex(ValueError, "invalid bundle"):
+            ingest.save(self.folder, frames, stats)
+        self.assertFalse(self.folder.exists())

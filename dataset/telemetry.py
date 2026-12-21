@@ -2,7 +2,7 @@
 import argparse
 from datetime import datetime
 import json
-import os
+from tempfile import TemporaryDirectory
 from pathlib import Path
 import re
 import sys
@@ -140,8 +140,23 @@ FILES = ("raw_data.csv", "clean_data.csv", "anomaly_result.csv")
 def save(folder, frames, stats):
     folder = Path(folder)
     folder.mkdir(mode=0o700, parents=True, exist_ok=False)
-    for name, frame in zip(FILES, frames, strict=True):
-        frame.to_csv(folder / name, index=False, mode="x")
-    with (folder / "delivery.json").open("x", encoding="utf-8") as handle:
-        json.dump(stats, handle, allow_nan=False, indent=2)
-        handle.write("\n")
+    from scripts.validate_datasets import validate_files
+
+    try:
+        with TemporaryDirectory(dir=folder) as temp:
+            stage = Path(temp)
+            for name, frame in zip(FILES, frames, strict=True):
+                frame.to_csv(stage / name, index=False, mode="x")
+            errors = validate_files(*(stage / name for name in FILES))
+            if errors:
+                raise ValueError("invalid bundle: " + ", ".join(errors))
+            for name in FILES:
+                (stage / name).rename(folder / name)
+            with (folder / "delivery.json").open("x", encoding="utf-8") as handle:
+                json.dump(stats, handle, allow_nan=False, indent=2)
+                handle.write("\n")
+    except Exception:
+        for name in (*FILES, "delivery.json"):
+            (folder / name).unlink(missing_ok=True)
+        folder.rmdir()
+        raise
