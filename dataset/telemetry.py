@@ -112,3 +112,10 @@ def delivery(rows, device=None, expected=None):
              "duplicates": len(selected) - len(data),
              "loss_pct": round(100 * (expected - len(data)) / expected, 4)}
     return data, stats
+
+
+def raw_frame(data):
+    frame = pd.DataFrame(data, columns=["timestamp", *NUMERIC_COLUMNS])
+    conditions = frame.apply(environment_condition, axis=1)
+    frame["status"] = conditions.map({"Normal": "Good", "Warning": "Moderate", "Unsafe": "Poor"})
+    return frame

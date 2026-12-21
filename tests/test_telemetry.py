@@ -78,3 +78,9 @@ class ImportTests(unittest.TestCase):
         self.assertEqual(len(data), 7)
         with self.assertRaises(ValueError):
             ingest.delivery(ingest.load(FIXTURE), expected=7)
+
+    def test_raw(self):
+        raw = ingest.raw_frame(ingest.delivery(ingest.load(FIXTURE))[0])
+        self.assertEqual(raw.shape, (7, 8))
+        self.assertEqual(raw["status"].eq("Poor").sum(), 2)
+        self.assertNotIn("sequence", raw.columns)
