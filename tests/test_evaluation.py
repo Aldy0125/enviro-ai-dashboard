@@ -3,6 +3,7 @@ import unittest
 import numpy as np
 import pandas as pd
 
+from ai_model import evaluate
 from dataset.generate_dataset import generate_dataset, generate_labeled_dataset
 
 
@@ -21,3 +22,8 @@ class EvaluationTests(unittest.TestCase):
                 generate_dataset(20, seed)
         with self.assertRaises(ValueError):
             generate_dataset(20, start_time=datetime.now(timezone.utc))
+
+    def test_split(self):
+        train, test, truth = evaluate.split(201, 7)
+        self.assertEqual((len(train), len(test), len(truth)), (150, 51, 51))
+        self.assertLess(train.timestamp.max(), test.timestamp.min())

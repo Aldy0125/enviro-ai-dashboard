@@ -1,0 +1,21 @@
+"""Evaluate Isolation Forest on a chronological synthetic holdout."""
+import argparse
+import json
+import math
+import sys
+
+import numpy as np
+from sklearn.metrics import average_precision_score, roc_auc_score
+
+from dataset.generate_dataset import generate_labeled_dataset
+from .train_anomaly_model import FEATURE_COLUMNS, train_anomaly_model
+
+
+def split(num_rows, seed, fraction=0.25):
+    if type(num_rows) is not int or not 40 <= num_rows <= 50000:
+        raise ValueError("sample count must be between 40 and 50000")
+    if not 0.1 <= fraction <= 0.5:
+        raise ValueError("holdout fraction must be between 0.1 and 0.5")
+    data, truth = generate_labeled_dataset(num_rows, seed)
+    cut = num_rows - math.ceil(num_rows * fraction)
+    return data.iloc[:cut].copy(), data.iloc[cut:].copy(), truth[cut:]
