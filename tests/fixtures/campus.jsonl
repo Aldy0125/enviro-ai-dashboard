@@ -1,0 +1,9 @@
+{"co2":431.28,"device":"lab-east","humidity":76.05,"light":15,"noise":40.85,"pm25":27.82,"sequence":2,"temperature":25.93,"timestamp":"2026-01-01T00:10:00Z","version":1}
+{"co2":428.42,"device":"lab-east","humidity":76.78,"light":15,"noise":42.84,"pm25":25.19,"sequence":1,"temperature":25.83,"timestamp":"2026-01-01T00:00:00Z","version":1}
+{"co2":428.67,"device":"lab-east","humidity":75.28,"light":15,"noise":42.11,"pm25":20.81,"sequence":3,"temperature":26.19,"timestamp":"2026-01-01T00:20:00Z","version":1}
+{"co2":428.67,"device":"lab-east","humidity":75.28,"light":15,"noise":42.11,"pm25":20.81,"sequence":3,"temperature":26.19,"timestamp":"2026-01-01T00:20:00Z","version":1}
+{"co2":1089.6,"device":"lab-east","humidity":75.42,"light":15,"noise":42.28,"pm25":117.62,"sequence":5,"temperature":25.94,"timestamp":"2026-01-01T00:40:00Z","version":1}
+{"co2":1076.43,"device":"lab-east","humidity":73.47,"light":15,"noise":40.71,"pm25":117.86,"sequence":4,"temperature":26.88,"timestamp":"2026-01-01T00:30:00Z","version":1}
+{"co2":423.3,"device":"lab-east","humidity":73.55,"light":15,"noise":38.54,"pm25":18.59,"sequence":6,"temperature":26.18,"timestamp":"2026-01-01T00:50:00Z","version":1}
+{"co2":423.3,"device":"lab-east","humidity":73.55,"light":15,"noise":38.54,"pm25":18.59,"sequence":6,"temperature":26.18,"timestamp":"2026-01-01T00:50:00Z","version":1}
+{"co2":430.43,"device":"lab-east","humidity":74.58,"light":15,"noise":38.08,"pm25":22.35,"sequence":8,"temperature":25.12,"timestamp":"2026-01-01T01:10:00Z","version":1}

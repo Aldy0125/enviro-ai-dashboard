@@ -1,0 +1,22 @@
+from contextlib import redirect_stderr, redirect_stdout
+from io import StringIO
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+FIXTURE = Path(__file__).parent / "fixtures/campus.jsonl"
+
+
+class ImportTests(unittest.TestCase):
+    def setUp(self):
+        self.rows = [json.loads(line) for line in FIXTURE.read_text().splitlines()]
+        self.first = self.rows[0].copy()
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.folder = Path(temp.name) / "bundle"
+
+    def test_delivery_contract(self):
+        self.assertEqual(len(self.rows), 9)
+        self.assertEqual(sorted({r["sequence"] for r in self.rows}), [1, 2, 3, 4, 5, 6, 8])
+        self.assertEqual({r["device"] for r in self.rows}, {"lab-east"})
