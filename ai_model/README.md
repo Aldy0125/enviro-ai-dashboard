@@ -76,3 +76,18 @@ From the repository root, run the evaluator on repeated synthetic histories.
 The default split fits the first 750 of 1,000 samples and scores the remaining 250. The generator stores the injected event mask separately. Training uses only the six numeric sensor channels. The Poor status baseline runs on the same holdout. Evaluation leaves the committed CSV and pickle artifacts untouched.
 
 A paired run uses identical random seeds for full and weaker injections. Each scale has its own fitted model. Changes are scaled minus full and use only pairs with defined metrics. Choose the signal strength before evaluating. Tuning on this holdout would make it unsuitable for a final performance estimate.
+
+### Reading the output
+
+| Metric | Interpretation |
+|---|---|
+| Precision | Fraction of flags on injected samples |
+| Recall | Fraction of injected samples flagged |
+| False alarm rate | Fraction of non-injected samples flagged |
+| Event recall | Fraction of contiguous injection runs with at least one detection |
+| Mean delay | Samples from event onset to first detection, among detected events |
+| ROC AUC and average precision | Ranking quality using the negative decision margin |
+
+A zero denominator gives null in JSON and n/a in the text summary. Each aggregate includes the number of valid runs. Standard deviation uses the population convention across those runs. The mistakes list highlights up to five errors with the largest absolute margins. An event at the boundary is counted from its first held-out sample.
+
+Full-strength simulations deliberately shift several channels together and can be easy to detect. Perfect scores on this data do not establish performance on deployed sensors. Use paired trials to see how results change as injected values approach background variation.
