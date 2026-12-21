@@ -29,3 +29,15 @@ def confusion(truth, predicted):
         raise ValueError("expected boolean vectors")
     return {"tp": int((truth & predicted).sum()), "tn": int((~truth & ~predicted).sum()),
             "fp": int((~truth & predicted).sum()), "fn": int((truth & ~predicted).sum())}
+
+
+def ratio(numerator, denominator):
+    return round(numerator / denominator, 6) if denominator else None
+
+
+def metrics(truth, predicted):
+    result = confusion(truth, predicted)
+    tp, fp, fn = result["tp"], result["fp"], result["fn"]
+    result.update(precision=ratio(tp, tp + fp), recall=ratio(tp, tp + fn),
+                  f1=ratio(2 * tp, 2 * tp + fp + fn))
+    return result

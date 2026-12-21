@@ -33,3 +33,9 @@ class EvaluationTests(unittest.TestCase):
         self.assertEqual(counts, {"tp": 1, "tn": 1, "fp": 1, "fn": 1})
         with self.assertRaises(ValueError):
             evaluate.confusion([True], [False, True])
+
+    def test_rates(self):
+        result = evaluate.metrics([True, False], [False, False])
+        self.assertIsNone(result["precision"])
+        self.assertEqual(result["recall"], 0)
+        self.assertIsNone(evaluate.metrics([False], [False])["f1"])
