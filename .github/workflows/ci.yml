@@ -34,6 +34,11 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Validate committed dataset artifacts
         run: python scripts/validate_datasets.py
+      - name: Import simulated out-of-order sensor messages
+        run: |
+          bundle="$RUNNER_TEMP/campus"
+          python -m dataset.telemetry tests/fixtures/campus.jsonl --expected 8 --max-loss 12.5 --output "$bundle"
+          python scripts/validate_datasets.py --raw "$bundle/raw_data.csv" --clean "$bundle/clean_data.csv" --anomaly "$bundle/anomaly_result.csv"
       - name: Check frontend JavaScript syntax
         run: |
           node --check frontend/script.js
