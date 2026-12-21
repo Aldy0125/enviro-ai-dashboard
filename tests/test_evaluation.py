@@ -138,3 +138,13 @@ class EvaluationTests(unittest.TestCase):
         self.assertEqual(frame.timestamp.max().isoformat(), result["train_end"])
         self.assertNotIn("injected", frame)
         self.assertNotIn("status", evaluate.FEATURE_COLUMNS)
+
+    def test_edge_cases(self):
+        for fraction in (0, 1, float("nan")):
+            with self.assertRaises(ValueError):
+                evaluate.split(200, 42, fraction)
+        for margins in ([float("nan")], [float("inf")], []):
+            with self.assertRaises(ValueError):
+                evaluate.ranking([True], margins)
+        self.assertIsNone(evaluate.episodes([False], [True])["event_recall"])
+        self.assertIsNone(evaluate.metrics([True], [False])["false_alarm_rate"])
