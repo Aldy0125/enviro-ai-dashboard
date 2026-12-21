@@ -44,3 +44,10 @@ class ImportTests(unittest.TestCase):
         for field, value in [("pm25", -1), ("light", True), ("humidity", 101), ("co2", float("nan"))]:
             with self.assertRaises(ValueError):
                 ingest.parse(json.dumps({**self.first, field: value}))
+
+    def test_lines(self):
+        self.assertEqual(len(list(ingest.load(FIXTURE))), 9)
+        for payload in (b"\xff", b" " * 5000, b"bad"):
+            self.folder.write_bytes(FIXTURE.read_bytes() + payload)
+            with self.assertRaisesRegex(ValueError, "line 10"):
+                list(ingest.load(self.folder))

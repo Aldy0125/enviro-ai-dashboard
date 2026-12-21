@@ -50,3 +50,17 @@ def parse(line):
     if min(row["pm25"], row["co2"], row["light"]) < 0:
         raise ValueError("negative light or concentration")
     return row
+
+
+def load(path):
+    path = Path(path)
+    if not path.is_file() or path.stat().st_size > 32 * 1024**2:
+        raise ValueError("expected a file up to 32 MiB")
+    with path.open("rb") as source:
+        for index, line in enumerate(iter(lambda: source.readline(4097), b""), 1):
+            if index > 65536 or len(line) > 4096:
+                raise ValueError(f"capture limit exceeded at line {index}")
+            try:
+                yield parse(line.decode("utf-8"))
+            except ValueError as error:
+                raise ValueError(f"line {index}: {error}") from error
