@@ -160,3 +160,24 @@ def save(folder, frames, stats):
             (folder / name).unlink(missing_ok=True)
         folder.rmdir()
         raise
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("capture", type=Path)
+    parser.add_argument("--device")
+    parser.add_argument("--expected", type=int)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args(argv)
+    try:
+        frames, stats = prepare(args.capture, args.device, args.expected)
+        save(args.output, frames, stats)
+        print(json.dumps(stats, indent=2))
+        return 0
+    except (ValueError, OSError) as error:
+        print(f"Import error: {error}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

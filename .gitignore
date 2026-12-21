@@ -10,3 +10,6 @@ venv/
 htmlcov/
 .DS_Store
 Thumbs.db
+
+# Local telemetry imports
+/imports/

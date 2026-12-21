@@ -104,3 +104,9 @@ class ImportTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "invalid bundle"):
             ingest.save(self.folder, frames, stats)
         self.assertFalse(self.folder.exists())
+
+    def test_cli(self):
+        with redirect_stdout(StringIO()) as output:
+            status = ingest.main([str(FIXTURE), "--output", str(self.folder)])
+        self.assertEqual(status, 0)
+        self.assertEqual(json.loads(output.getvalue())["unique"], 7)
