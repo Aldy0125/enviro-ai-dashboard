@@ -64,3 +64,19 @@ def load(path):
                 yield parse(line.decode("utf-8"))
             except ValueError as error:
                 raise ValueError(f"line {index}: {error}") from error
+
+
+def select(rows, device=None):
+    found = set()
+    selected = []
+    for row in rows:
+        found.add(row["device"])
+        if len(found) > 32:
+            raise ValueError("too many devices")
+        if device is None or row["device"] == device:
+            selected.append(row)
+    if device is None and len(found) > 1:
+        raise ValueError("select one device from the capture")
+    if not selected:
+        raise ValueError("no matching readings")
+    return selected

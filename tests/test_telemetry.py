@@ -51,3 +51,11 @@ class ImportTests(unittest.TestCase):
             self.folder.write_bytes(FIXTURE.read_bytes() + payload)
             with self.assertRaisesRegex(ValueError, "line 10"):
                 list(ingest.load(self.folder))
+
+    def test_device(self):
+        other = {**self.first, "device": "lab-west"}
+        with self.assertRaisesRegex(ValueError, "select one"):
+            ingest.select([self.first, other])
+        self.assertEqual(ingest.select([self.first, other], "lab-west"), [other])
+        with self.assertRaisesRegex(ValueError, "no matching"):
+            ingest.select([], "absent")
