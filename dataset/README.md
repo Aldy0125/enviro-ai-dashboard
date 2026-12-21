@@ -64,3 +64,16 @@ The validator checks schema, finite numeric values, timestamps, derived date/hou
 ## Data limitations
 
 The dataset is synthetic and includes deliberately injected anomalies. It is useful for demonstrating the pipeline and dashboard, but it is not a substitute for calibrated real-world sensor readings or environmental-health measurements.
+
+## Import a campus capture
+
+The version 1 [campus simulator](https://github.com/Aldy0125/enterprise-network-automation-monitoring/tree/main/netauto/iot) exports UTF-8 JSON Lines. The bundled fixture contains nine deliveries from lab-east with two duplicates and one missing sequence. The importer sorts seven unique samples and retains the time gap.
+
+    python -m dataset.telemetry tests/fixtures/campus.jsonl --inspect --expected 8
+    python -m dataset.telemetry tests/fixtures/campus.jsonl --output imports/example --expected 8 --max-loss 12.5
+
+Each line must contain version, device, sequence, timestamp, temperature, humidity, pm25, co2, light and noise. Timestamps must use UTC with second precision and a trailing Z. The dashboard stores UTC as a calendar date and clock time. Intervals between consecutive sequence numbers are ten minutes.
+
+For a fleet file, pass --device lab-east or another single device. With no --expected value, the highest received sequence determines the denominator. Include the original sample count to detect losses at the end. Loss limits apply to training. The inspection command only describes delivery.
+
+The reader caps input at 32 MiB, 65,536 messages, 4,096 bytes per line and 32 devices. Conflicting messages for one device and sequence are rejected. Identical repeats contribute to the duplicate count.
