@@ -21,8 +21,10 @@ def generate_labeled_dataset(
     """Generate reproducible environmental readings and injected anomalies."""
     if type(num_rows) is not int or num_rows <= 0:
         raise ValueError("num_rows must be a positive integer")
-    if type(seed) is not int:
-        raise ValueError("seed must be an integer")
+    if type(seed) is not int or not 0 <= seed < 2**32:
+        raise ValueError("seed must fit an unsigned 32-bit integer")
+    if not isinstance(start_time, datetime) or start_time.tzinfo is not None:
+        raise ValueError("expected a timezone-naive start datetime")
 
     rng = np.random.RandomState(seed)
     timestamps = [

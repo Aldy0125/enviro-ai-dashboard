@@ -13,3 +13,11 @@ class EvaluationTests(unittest.TestCase):
         self.assertEqual(truth.dtype, np.dtype(bool))
         self.assertNotIn("injected", frame)
         pd.testing.assert_frame_equal(frame, generate_dataset(100, 10))
+
+    def test_simulation_inputs(self):
+        from datetime import datetime, timezone
+        for seed in (-1, True, 2**32):
+            with self.assertRaises(ValueError):
+                generate_dataset(20, seed)
+        with self.assertRaises(ValueError):
+            generate_dataset(20, start_time=datetime.now(timezone.utc))
