@@ -13,11 +13,11 @@ DEFAULT_SEED = 42
 DEFAULT_START_TIME = datetime(2026, 1, 1, 0, 0, 0)
 
 
-def generate_dataset(
+def generate_labeled_dataset(
     num_rows: int = DEFAULT_ROWS,
     seed: int = DEFAULT_SEED,
     start_time: datetime = DEFAULT_START_TIME,
-) -> pd.DataFrame:
+) -> tuple[pd.DataFrame, np.ndarray]:
     """Generate reproducible environmental readings and injected anomalies."""
     if type(num_rows) is not int or num_rows <= 0:
         raise ValueError("num_rows must be a positive integer")
@@ -57,7 +57,7 @@ def generate_dataset(
     moderate = (pm25 > 50) | (co2 > 800) | (temperature > 33) | (noise > 65)
     status = np.where(poor, "Poor", np.where(moderate, "Moderate", "Good"))
 
-    return pd.DataFrame({
+    frame = pd.DataFrame({
         "timestamp": timestamps,
         "temperature": np.round(temperature, 2),
         "humidity": np.round(humidity, 2),
@@ -67,6 +67,19 @@ def generate_dataset(
         "noise": np.round(noise, 2),
         "status": status,
     })
+    injected = np.zeros(num_rows, dtype=bool)
+    injected[anomaly_indices] = True
+    return frame, injected
+
+
+def generate_dataset(
+    num_rows: int = DEFAULT_ROWS,
+    seed: int = DEFAULT_SEED,
+    start_time: datetime = DEFAULT_START_TIME,
+) -> pd.DataFrame:
+    """Keep synthetic event labels separate from the public sensor schema."""
+    return generate_labeled_dataset(num_rows, seed, start_time)[0]
+
 
 
 def main() -> int:
