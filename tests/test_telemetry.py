@@ -59,3 +59,8 @@ class ImportTests(unittest.TestCase):
         self.assertEqual(ingest.select([self.first, other], "lab-west"), [other])
         with self.assertRaisesRegex(ValueError, "no matching"):
             ingest.select([], "absent")
+
+    def test_order(self):
+        self.assertEqual([r["sequence"] for r in ingest.ordered(self.rows)], [1, 2, 3, 4, 5, 6, 8])
+        with self.assertRaisesRegex(ValueError, "conflicting"):
+            ingest.ordered([self.first, {**self.first, "light": 333}])

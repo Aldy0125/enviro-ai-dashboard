@@ -80,3 +80,13 @@ def select(rows, device=None):
     if not selected:
         raise ValueError("no matching readings")
     return selected
+
+
+def ordered(rows):
+    samples = {}
+    for row in rows:
+        index = row["sequence"]
+        if index in samples and samples[index] != row:
+            raise ValueError(f"conflicting reading {index}")
+        samples[index] = row
+    return [samples[n] for n in sorted(samples)]
