@@ -132,3 +132,16 @@ def prepare(path, device=None, expected=None):
     scored, _ = train_anomaly_model(clean)
     stats["flagged"] = int(scored["anomaly_label"].eq("Anomaly").sum())
     return (raw, clean, scored), stats
+
+
+FILES = ("raw_data.csv", "clean_data.csv", "anomaly_result.csv")
+
+
+def save(folder, frames, stats):
+    folder = Path(folder)
+    folder.mkdir(mode=0o700, parents=True, exist_ok=False)
+    for name, frame in zip(FILES, frames, strict=True):
+        frame.to_csv(folder / name, index=False, mode="x")
+    with (folder / "delivery.json").open("x", encoding="utf-8") as handle:
+        json.dump(stats, handle, allow_nan=False, indent=2)
+        handle.write("\n")

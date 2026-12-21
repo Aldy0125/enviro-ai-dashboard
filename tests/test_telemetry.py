@@ -90,3 +90,10 @@ class ImportTests(unittest.TestCase):
         self.assertEqual(len(frames[-1]), stats["unique"])
         self.assertIn("decision_margin", frames[-1].columns)
         self.assertNotIn("anomaly_label", frames[1].columns)
+
+    def test_bundle(self):
+        frames, stats = ingest.prepare(FIXTURE)
+        ingest.save(self.folder, frames, stats)
+        self.assertEqual(json.loads((self.folder / "delivery.json").read_text()), stats)
+        with self.assertRaises(FileExistsError):
+            ingest.save(self.folder, frames, stats)
