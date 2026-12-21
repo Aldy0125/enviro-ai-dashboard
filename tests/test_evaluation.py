@@ -127,3 +127,14 @@ class EvaluationTests(unittest.TestCase):
         with redirect_stdout(StringIO()) as out:
             self.assertEqual(evaluate.main(["--paired", "--strength", "0.2", "--trees", "4"]), 0)
         self.assertIn("Scaled minus full", out.getvalue())
+
+    def test_no_future_training(self):
+        from unittest.mock import patch
+
+        with patch.object(evaluate, "train_anomaly_model", wraps=evaluate.train_anomaly_model) as fit:
+            result = evaluate.experiment(200, trees=5)
+        frame = fit.call_args.args[0]
+        self.assertEqual(len(frame), 150)
+        self.assertEqual(frame.timestamp.max().isoformat(), result["train_end"])
+        self.assertNotIn("injected", frame)
+        self.assertNotIn("status", evaluate.FEATURE_COLUMNS)
