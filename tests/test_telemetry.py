@@ -116,3 +116,10 @@ class ImportTests(unittest.TestCase):
             self.assertEqual(ingest.main([str(FIXTURE), "--inspect", "--expected", "10"]), 0)
         self.assertEqual(json.loads(output.getvalue())["missing"], 3)
         self.assertFalse(self.folder.exists())
+
+    def test_loss_gate(self):
+        with redirect_stderr(StringIO()) as err:
+            code = ingest.main([str(FIXTURE), "--output", str(self.folder), "--max-loss", "10"])
+        self.assertEqual(code, 2)
+        self.assertIn("exceeds budget", err.getvalue())
+        self.assertFalse(self.folder.exists())

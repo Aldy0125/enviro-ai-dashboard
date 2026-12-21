@@ -121,10 +121,15 @@ def raw_frame(data):
     return frame
 
 
-def prepare(path, device=None, expected=None):
+def prepare(path, device=None, expected=None, max_loss=None):
     from ai_model.train_anomaly_model import train_anomaly_model
 
     rows, stats = delivery(load(path), device, expected)
+    if max_loss is not None:
+        if not 0 <= max_loss <= 100:
+            raise ValueError("loss budget must be a percentage")
+        if stats["missing"] * 100 > max_loss * stats["expected"]:
+            raise ValueError("delivery loss exceeds budget")
     if len(rows) < 2:
         raise ValueError("at least two unique samples required")
     raw = raw_frame(rows)
@@ -169,15 +174,18 @@ def main(argv=None):
     parser.add_argument("--expected", type=int)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--inspect", action="store_true", help="check delivery without fitting or writing")
+    parser.add_argument("--max-loss", type=float, help="maximum percent missing for training")
     args = parser.parse_args(argv)
     try:
         if args.inspect == bool(args.output):
             raise ValueError("choose either --inspect or --output")
+        if args.inspect and args.max_loss is not None:
+            raise ValueError("--max-loss requires --output")
         if args.inspect:
             _, stats = delivery(load(args.capture), args.device, args.expected)
             print(json.dumps(stats, indent=2))
             return 0
-        frames, stats = prepare(args.capture, args.device, args.expected)
+        frames, stats = prepare(args.capture, args.device, args.expected, args.max_loss)
         save(args.output, frames, stats)
         print(json.dumps(stats, indent=2))
         return 0
