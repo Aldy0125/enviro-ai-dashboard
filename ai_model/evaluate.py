@@ -74,3 +74,16 @@ def episodes(truth, predicted):
     return {"events": len(delays), "detected": len(detected),
             "event_recall": ratio(len(detected), len(delays)),
             "mean_delay_samples": ratio(sum(detected), len(detected))}
+
+
+def mistakes(test, truth, margins, limit=5):
+    scores = np.asarray(margins, dtype=float)
+    predicted = scores < 0
+    confusion(truth, predicted)
+    if len(test) != len(scores) or not np.isfinite(scores).all() or type(limit) is not int or limit < 0:
+        raise ValueError("invalid mistake report")
+    indices = np.flatnonzero(predicted != truth)
+    ordered = sorted(indices, key=lambda i: -abs(scores[i]))
+    return [{"timestamp": test.iloc[i]["timestamp"].isoformat(),
+             "kind": "false_alarm" if predicted[i] else "miss",
+             "margin": round(float(scores[i]), 8)} for i in ordered[:limit]]

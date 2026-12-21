@@ -55,3 +55,9 @@ class EvaluationTests(unittest.TestCase):
         result = evaluate.episodes([True, True, False, True], [False, True, True, False])
         self.assertEqual(result["event_recall"], 0.5)
         self.assertEqual(result["mean_delay_samples"], 1)
+
+    def test_mistakes(self):
+        rows = generate_dataset(3)
+        errors = evaluate.mistakes(rows, [False, True, True], [-0.05, 0.2, -0.1])
+        self.assertEqual([r["kind"] for r in errors], ["miss", "false_alarm"])
+        self.assertEqual(len(evaluate.mistakes(rows, [False]*3, [-1]*3, 1)), 1)
