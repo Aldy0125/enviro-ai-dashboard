@@ -164,11 +164,20 @@ def main(argv=None):
     parser.add_argument("--contamination", type=float, default=0.05)
     parser.add_argument("--strength", type=float, default=1.0, help="injection scale in (0, 1]")
     parser.add_argument("--json", action="store_true")
+    parser.add_argument("--paired", action="store_true", help="also fit a full-strength reference")
     args = parser.parse_args(argv)
     try:
-        report = benchmark(args.seeds, num_rows=args.rows, fraction=args.holdout,
-                           contamination=args.contamination, trees=args.trees, strength=args.strength)
-        print(json.dumps(report, allow_nan=False, indent=2) if args.json else display(report))
+        run = paired if args.paired else benchmark
+        report = run(args.seeds, num_rows=args.rows, fraction=args.holdout,
+                     contamination=args.contamination, trees=args.trees, strength=args.strength)
+        if args.json:
+            print(json.dumps(report, allow_nan=False, indent=2))
+        elif args.paired:
+            print(display(report["full"]))
+            print(display(report["scaled"]))
+            print("Scaled minus full", json.dumps(report["scaled_minus_full"]))
+        else:
+            print(display(report))
         return 0
     except ValueError as error:
         print(f"Evaluation error: {error}", file=sys.stderr)

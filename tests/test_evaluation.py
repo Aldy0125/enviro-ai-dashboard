@@ -119,3 +119,11 @@ class EvaluationTests(unittest.TestCase):
             self.assertEqual(a["seed"], b["seed"])
             self.assertEqual(a["metrics"]["prevalence"], b["metrics"]["prevalence"])
         self.assertEqual(result["scaled_minus_full"]["false_alarm_rate"]["pairs"], 2)
+
+    def test_compare_cli(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+
+        with redirect_stdout(StringIO()) as out:
+            self.assertEqual(evaluate.main(["--paired", "--strength", "0.2", "--trees", "4"]), 0)
+        self.assertIn("Scaled minus full", out.getvalue())
