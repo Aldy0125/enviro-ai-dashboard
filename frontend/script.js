@@ -33,9 +33,13 @@ async function fetchSummary() {
         document.getElementById("avgCo2").textContent = summary.average_co2;
         document.getElementById("avgNoise").textContent = summary.average_noise;
 
+        document.getElementById("sourceLabel").textContent = summary.source === "imported"
+            ? "Imported sensor capture · UTC"
+            : "Full dataset summary · Simulated readings";
         generateInsight(summary);
         return true;
     } catch (error) {
+        document.getElementById("sourceLabel").textContent = "Source unavailable";
         console.error("Failed to fetch summary:", error);
         document.querySelectorAll(".card [id]").forEach(node => { node.textContent = "—"; });
         document.getElementById("insightText").textContent =
@@ -294,7 +298,7 @@ function generateInsight(summary) {
         : "0.00";
 
     document.getElementById("insightText").textContent =
-        summary.total_anomaly + " of " + summary.total_data + " simulated readings (" +
+        summary.total_anomaly + " of " + summary.total_data + " readings (" +
         anomalyPercentage + "%) were flagged by Isolation Forest. " +
         "The model considers six sensor features. A marker on the temperature chart " +
         "does not identify temperature as the cause. Use the label and condition filters " +
