@@ -97,3 +97,18 @@ def check_clock(rows):
         seconds = (datetime.fromisoformat(b["timestamp"]) - datetime.fromisoformat(a["timestamp"])).total_seconds()
         if seconds != 600 * (b["sequence"] - a["sequence"]):
             raise ValueError(f"inconsistent clock at sequence {b['sequence']}")
+
+
+def delivery(rows, device=None, expected=None):
+    selected = select(rows, device)
+    data = ordered(selected)
+    check_clock(data)
+    last = data[-1]["sequence"]
+    expected = last if expected is None else expected
+    if type(expected) is not int or not last <= expected <= 2**31 - 1:
+        raise ValueError("expected count below final sequence or out of range")
+    stats = {"device": data[0]["device"], "timezone": "UTC", "expected": expected,
+             "received": len(selected), "unique": len(data), "missing": expected - len(data),
+             "duplicates": len(selected) - len(data),
+             "loss_pct": round(100 * (expected - len(data)) / expected, 4)}
+    return data, stats

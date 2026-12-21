@@ -71,3 +71,10 @@ class ImportTests(unittest.TestCase):
         rows[-1]["timestamp"] = rows[0]["timestamp"]
         with self.assertRaisesRegex(ValueError, "clock"):
             ingest.check_clock(rows)
+
+    def test_delivery(self):
+        data, stats = ingest.delivery(ingest.load(FIXTURE), expected=8)
+        self.assertEqual((stats["duplicates"], stats["missing"], stats["loss_pct"]), (2, 1, 12.5))
+        self.assertEqual(len(data), 7)
+        with self.assertRaises(ValueError):
+            ingest.delivery(ingest.load(FIXTURE), expected=7)
