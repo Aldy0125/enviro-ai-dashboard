@@ -5,6 +5,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
+from dataset import telemetry as ingest
+
 FIXTURE = Path(__file__).parent / "fixtures/campus.jsonl"
 
 
@@ -20,3 +22,9 @@ class ImportTests(unittest.TestCase):
         self.assertEqual(len(self.rows), 9)
         self.assertEqual(sorted({r["sequence"] for r in self.rows}), [1, 2, 3, 4, 5, 6, 8])
         self.assertEqual({r["device"] for r in self.rows}, {"lab-east"})
+
+    def test_schema(self):
+        for text in ('{}', '{"version":1,"version":1}', json.dumps({**self.first, "version": True}),
+                     json.dumps({**self.first, "other": 1})):
+            with self.assertRaises(ValueError):
+                ingest.parse(text)
