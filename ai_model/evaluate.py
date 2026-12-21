@@ -128,6 +128,20 @@ def benchmark(seeds, **settings):
     return {"source": "synthetic", "runs": runs, "summary": aggregate(runs)}
 
 
+def paired(seeds, strength, **settings):
+    """Compare a weaker signal to full strength on the same randomized samples."""
+    if not 0 < strength < 1:
+        raise ValueError("paired runs need a strength below one")
+    full = benchmark(seeds, strength=1.0, **settings)
+    mild = benchmark(seeds, strength=strength, **settings)
+    differences = {}
+    for key in ("precision", "recall", "f1", "false_alarm_rate"):
+        pairs = [(a["metrics"][key], b["metrics"][key]) for a, b in zip(full["runs"], mild["runs"])]
+        deltas = [b - a for a, b in pairs if a is not None and b is not None]
+        differences[key] = {"pairs": len(deltas), "mean_change": ratio(sum(deltas), len(deltas))}
+    return {"full": full, "scaled": mild, "scaled_minus_full": differences}
+
+
 def display(report):
     scale = report["runs"][0]["strength"]
     lines = [f"Synthetic chronological holdout · strength {scale}", "Seed | Train | Test | TP | FP | FN | TN"]

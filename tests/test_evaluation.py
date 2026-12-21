@@ -112,3 +112,10 @@ class EvaluationTests(unittest.TestCase):
         for strength in (0, -1, 2, float("nan")):
             with self.assertRaises(ValueError):
                 evaluate.split(100, 1, strength=strength)
+
+    def test_paired(self):
+        result = evaluate.paired([7, 9], 0.25, num_rows=200, trees=4)
+        for a, b in zip(result["full"]["runs"], result["scaled"]["runs"]):
+            self.assertEqual(a["seed"], b["seed"])
+            self.assertEqual(a["metrics"]["prevalence"], b["metrics"]["prevalence"])
+        self.assertEqual(result["scaled_minus_full"]["false_alarm_rate"]["pairs"], 2)
