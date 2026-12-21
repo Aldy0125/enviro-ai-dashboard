@@ -19,3 +19,13 @@ def split(num_rows, seed, fraction=0.25):
     data, truth = generate_labeled_dataset(num_rows, seed)
     cut = num_rows - math.ceil(num_rows * fraction)
     return data.iloc[:cut].copy(), data.iloc[cut:].copy(), truth[cut:]
+
+
+def confusion(truth, predicted):
+    truth, predicted = np.asarray(truth), np.asarray(predicted)
+    if truth.ndim != 1 or truth.size == 0 or truth.shape != predicted.shape:
+        raise ValueError("expected aligned non-empty vectors")
+    if truth.dtype.kind != "b" or predicted.dtype.kind != "b":
+        raise ValueError("expected boolean vectors")
+    return {"tp": int((truth & predicted).sum()), "tn": int((~truth & ~predicted).sum()),
+            "fp": int((~truth & predicted).sum()), "fn": int((truth & ~predicted).sum())}

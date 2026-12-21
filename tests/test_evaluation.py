@@ -27,3 +27,9 @@ class EvaluationTests(unittest.TestCase):
         train, test, truth = evaluate.split(201, 7)
         self.assertEqual((len(train), len(test), len(truth)), (150, 51, 51))
         self.assertLess(train.timestamp.max(), test.timestamp.min())
+
+    def test_confusion(self):
+        counts = evaluate.confusion([True, True, False, False], [True, False, True, False])
+        self.assertEqual(counts, {"tp": 1, "tn": 1, "fp": 1, "fn": 1})
+        with self.assertRaises(ValueError):
+            evaluate.confusion([True], [False, True])
