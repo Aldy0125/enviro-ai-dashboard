@@ -39,3 +39,8 @@ class ImportTests(unittest.TestCase):
         for invalid in ("2026-01-01", "2026-02-30T00:00:00Z", "2026-01-01T00:00:00+07:00"):
             with self.assertRaises(ValueError):
                 ingest.parse(json.dumps({**self.first, "timestamp": invalid}))
+
+    def test_channels(self):
+        for field, value in [("pm25", -1), ("light", True), ("humidity", 101), ("co2", float("nan"))]:
+            with self.assertRaises(ValueError):
+                ingest.parse(json.dumps({**self.first, field: value}))

@@ -41,4 +41,12 @@ def parse(line):
     if not 1678 <= when.year <= 2261:
         raise ValueError("timestamp outside dashboard range")
     row["timestamp"] = when.isoformat(sep=" ")
+    for field in NUMERIC_COLUMNS:
+        value = row[field]
+        if type(value) not in (float, int) or not -1e9 <= value <= 1e9:
+            raise ValueError(f"invalid {field}")
+    if row["temperature"] < -273.15 or not 0 <= row["humidity"] <= 100:
+        raise ValueError("invalid climate reading")
+    if min(row["pm25"], row["co2"], row["light"]) < 0:
+        raise ValueError("negative light or concentration")
     return row
