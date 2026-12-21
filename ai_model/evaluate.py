@@ -55,3 +55,22 @@ def ranking(truth, margins):
         return {"roc_auc": None, "average_precision": None}
     return {"roc_auc": round(float(roc_auc_score(truth, -margins)), 6),
             "average_precision": round(float(average_precision_score(truth, -margins)), 6)}
+
+
+def episodes(truth, predicted):
+    confusion(truth, predicted)
+    delays = []
+    start = None
+    for i, (actual, flag) in enumerate(zip(truth, predicted)):
+        if not actual:
+            start = None
+            continue
+        if start is None:
+            start = i
+            delays.append(None)
+        if flag and delays[-1] is None:
+            delays[-1] = i - start
+    detected = [value for value in delays if value is not None]
+    return {"events": len(delays), "detected": len(detected),
+            "event_recall": ratio(len(detected), len(delays)),
+            "mean_delay_samples": ratio(sum(detected), len(detected))}

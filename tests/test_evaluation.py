@@ -50,3 +50,8 @@ class EvaluationTests(unittest.TestCase):
         self.assertEqual(evaluate.ranking([True, False], [-0.1, 0.3])["roc_auc"], 1)
         self.assertEqual(evaluate.ranking([True, False], [0.5, 0.1])["roc_auc"], 0)
         self.assertIsNone(evaluate.ranking([False], [0.1])["average_precision"])
+
+    def test_delay(self):
+        result = evaluate.episodes([True, True, False, True], [False, True, True, False])
+        self.assertEqual(result["event_recall"], 0.5)
+        self.assertEqual(result["mean_delay_samples"], 1)
