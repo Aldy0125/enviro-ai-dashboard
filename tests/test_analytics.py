@@ -31,3 +31,6 @@ class AnalyticsTests(unittest.TestCase):
 
     def test_dispersion(self):
         self.assertEqual(a.dispersion(a.values(self.frame, "light")), {'span': 0, 'std': 0, 'iqr': 0})
+
+    def test_extremes(self):
+        self.assertEqual(a.extremes(self.frame,"pm25")["max"]["timestamp"], '2026-01-02 00:00:00')

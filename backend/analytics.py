@@ -38,3 +38,13 @@ def dispersion(series):
     q1, q3 = series.quantile([0.25, 0.75])
     return {"span": round(float(series.max() - series.min()), 4),
             "std": round(float(series.std(ddof=0)), 4), "iqr": round(float(q3 - q1), 4)}
+
+
+def extremes(frame, channel):
+    series = values(frame, channel)
+    if series.empty:
+        return {"min": None, "max": None}
+    result = {}
+    for key, index in (("min", series.idxmin()), ("max", series.idxmax())):
+        result[key] = {"value": float(series.iloc[index]), "timestamp": frame.iloc[index]["timestamp"]}
+    return result
