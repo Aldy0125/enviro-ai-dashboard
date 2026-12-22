@@ -114,3 +114,8 @@ class AnalyticsTests(unittest.TestCase):
         self.frame["temperature"] = [20, 21, 22, 100]
         self.assertEqual(a.robust_outliers(self.frame,"temperature")[0]["value"], 100)
         self.assertEqual(a.robust_outliers(self.frame.iloc[:2],"temperature"), [])
+
+    def test_runs(self):
+        self.assertEqual(len(a.episodes(self.frame)), 2)
+        self.assertEqual(a.exceedance(self.frame, "pm25", 80)["above"], 0)
+        self.assertEqual(a.exceedance(self.frame, "pm25", 79)["above"], 2)
