@@ -91,3 +91,9 @@ class ReportTests(unittest.TestCase):
         code, text, _ = self.cli("--start", "2026-01-07", "--channels", "co2", "--format", "json")
         self.assertEqual(code, 0)
         self.assertEqual(json.loads(text)["profiles"][0]["unit"], "ppm")
+
+    def test_write(self):
+        args = ("--output", str(self.path), "--format", "daily")
+        self.assertEqual(self.cli(*args)[0], 0)
+        self.assertEqual(self.cli(*args)[0], 2)
+        self.assertTrue(self.path.read_text().startswith("day,channel"))

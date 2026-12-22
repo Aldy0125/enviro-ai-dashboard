@@ -131,12 +131,20 @@ def main(argv=None):
     parser.add_argument("--end")
     parser.add_argument("--channels", nargs="+", choices=analytics.UNITS)
     parser.add_argument("--format", choices=formats, default="markdown")
+    parser.add_argument("--output", type=Path)
     args = parser.parse_args(argv)
     try:
         frame = select(load(args.input), args.start, args.end)
         report = build(frame, args.channels)
         text = formats[args.format](report)
-        print(text)
+        if args.output:
+            def private(path, flags):
+                return os.open(path, flags, 0o600)
+
+            with open(args.output, "x", encoding="utf-8", opener=private) as file:
+                file.write(text + "\n")
+        else:
+            print(text)
         return 0
     except (ValueError, OSError, OverflowError) as error:
         print(f"Report failed: {error}", file=sys.stderr)

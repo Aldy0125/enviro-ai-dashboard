@@ -13,3 +13,6 @@ Thumbs.db
 
 # Local telemetry imports
 /imports/
+
+# Local dashboard reports
+/sensor-reports/
