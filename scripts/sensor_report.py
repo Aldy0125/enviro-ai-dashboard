@@ -107,3 +107,16 @@ def daily_csv(report):
             writer.writerow([row["period"], channel, analytics.UNITS[channel], row["samples"],
                              row["low"], row["mean"], row["high"]])
     return output.getvalue().rstrip()
+
+
+def quality_csv(report):
+    output = io.StringIO()
+    writer = csv.writer(output, lineterminator="\n")
+    writer.writerow(["type", "channel", "from", "through", "elapsed_seconds", "repeated_samples"])
+    for gap in report["gaps"]:
+        writer.writerow(["irregular", "", gap["after"], gap["before"], gap["seconds"], ""])
+    for channel, items in report["flatlines"].items():
+        for row in items:
+            writer.writerow(["constant", channel, row["first"], row["last"],
+                             600 * (row["samples"] - 1), row["samples"]])
+    return output.getvalue().rstrip()

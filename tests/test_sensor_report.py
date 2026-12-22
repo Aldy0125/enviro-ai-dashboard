@@ -75,3 +75,9 @@ class ReportTests(unittest.TestCase):
 
     def test_daily_csv(self):
         self.assertEqual(len(r.daily_csv(r.build(self.frame)).splitlines()), 7)
+
+    def test_quality(self):
+        self.frame["light"] = 50
+        out = r.quality_csv(r.build(self.frame.drop(index=7)))
+        self.assertIn("irregular,", out)
+        self.assertIn("constant,light", out)
