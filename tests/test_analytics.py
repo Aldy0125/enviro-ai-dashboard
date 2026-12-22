@@ -25,3 +25,6 @@ class AnalyticsTests(unittest.TestCase):
 
     def test_times(self):
         self.assertEqual(a.times(self.frame).dt.hour.tolist(), [23, 23, 0, 0])
+
+    def test_percentiles(self):
+        self.assertEqual(a.percentiles(a.values(self.frame, "temperature"))["p50"], 23)
