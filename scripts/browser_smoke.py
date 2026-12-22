@@ -77,6 +77,13 @@ def exercise(browser, width, rows):
     assert page.inner_text("#sourceLabel") == "Source unavailable"
     assert page.inner_text("#totalData") == "—"
     assert page.is_visible("#dataTable tr")
+    assert page.is_visible("#trendPlot")
+    page.route("**/api/visualization", lambda route: route.fulfill(status=503, headers=headers))
+    page.click("#refresh")
+    page.wait_for_function("document.getElementById('apiStatus').textContent === 'API unavailable'", timeout=8000)
+    assert page.is_hidden("#trends")
+    assert page.locator("#trendPlot polyline").count() == 0
+    assert page.is_disabled("#export")
     assert not errors, errors
     page.close()
     print(f"Dashboard smoke test passed at {width}px")
