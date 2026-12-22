@@ -341,6 +341,12 @@ class FlaskDashboardApiTests(unittest.TestCase):
         self.assertEqual(result["Unsafe"]["Anomaly"], 1)
         self.assertEqual(result["Warning"]["Normal"], 0)
 
+    def test_analysis_correlations(self):
+        path = "/api/analytics/correlations"
+        result = self.client.get(path).get_json()
+        self.assertIsNone(result["temperature"]["co2"])
+        self.assertEqual(len(result), 6)
+
 
 if __name__ == "__main__":
     unittest.main()

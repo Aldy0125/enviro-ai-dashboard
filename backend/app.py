@@ -282,6 +282,11 @@ def create_app(test_config: dict | None = None) -> Flask:
         frame = selected()
         return jsonify(analytics.agreement(frame))
 
+    @app.get("/api/analytics/correlations")
+    def correlations_analysis():
+        frame = selected()
+        return jsonify(analytics.correlations(frame))
+
     @app.get("/api/daily")
     def daily():
         frame = selected()
