@@ -58,12 +58,18 @@ def exercise(browser, width, rows):
     page.fill("#start", "2026-01-03")
     page.fill("#end", "2026-01-01")
     assert page.is_disabled("#export")
+    assert page.is_hidden("#trends")
+    assert page.locator("#dailyBody tr").count() == 0
     page.click("[type=reset]")
     page.wait_for_selector("#dataTable tr")
     assert page.input_value("#start") == page.input_value("#end") == ""
     assert page.input_value("#dataLimit") == "50"
     assert page.input_value("#label") == ""
     assert "50 readings" in page.inner_text("#selection")
+    assert page.is_visible("#trends")
+    assert page.input_value("#channel") == "temperature"
+    assert page.input_value("#smoothing") == "1"
+    assert page.is_hidden("#dailyBody")
     page.route("**/api/summary", lambda route: route.fulfill(status=503, headers=headers))
     page.click("#refresh")
     page.wait_for_selector('#apiStatus[data-state="error"]', timeout=8000)
