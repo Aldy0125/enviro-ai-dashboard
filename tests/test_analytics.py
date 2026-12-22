@@ -70,3 +70,6 @@ class AnalyticsTests(unittest.TestCase):
 
     def test_contrast(self):
         self.assertEqual(a.contrast(self.frame,"co2")["difference"], 100)
+
+    def test_correlations(self):
+        self.assertEqual(a.correlations(self.frame)["temperature"]["humidity"], -1)

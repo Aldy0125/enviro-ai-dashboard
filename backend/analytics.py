@@ -151,3 +151,9 @@ def contrast(frame, channel):
     return {"anomaly_mean": round(float(a.mean()), 4) if len(a) else None,
             "normal_mean": round(float(b.mean()), 4) if len(b) else None,
             "difference": round(float(a.mean() - b.mean()), 4) if len(a) and len(b) else None}
+
+
+def correlations(frame):
+    matrix = frame[list(UNITS)].astype(float).corr(min_periods=3)
+    return {x: {y: None if pd.isna(matrix.at[x, y]) else round(float(matrix.at[x, y]), 5)
+                for y in UNITS} for x in UNITS}
