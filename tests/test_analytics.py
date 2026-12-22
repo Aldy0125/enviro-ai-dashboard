@@ -28,3 +28,6 @@ class AnalyticsTests(unittest.TestCase):
 
     def test_percentiles(self):
         self.assertEqual(a.percentiles(a.values(self.frame, "temperature"))["p50"], 23)
+
+    def test_dispersion(self):
+        self.assertEqual(a.dispersion(a.values(self.frame, "light")), {'span': 0, 'std': 0, 'iqr': 0})

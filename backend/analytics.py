@@ -30,3 +30,11 @@ def percentiles(series):
         return {f"p{level}": None for level in levels}
     quantiles = series.quantile([v / 100 for v in levels])
     return {f"p{level}": round(float(value), 4) for level, value in zip(levels, quantiles)}
+
+
+def dispersion(series):
+    if series.empty:
+        return dict(span=None, std=None, iqr=None)
+    q1, q3 = series.quantile([0.25, 0.75])
+    return {"span": round(float(series.max() - series.min()), 4),
+            "std": round(float(series.std(ddof=0)), 4), "iqr": round(float(q3 - q1), 4)}
