@@ -120,3 +120,28 @@ def quality_csv(report):
             writer.writerow(["constant", channel, row["first"], row["last"],
                              600 * (row["samples"] - 1), row["samples"]])
     return output.getvalue().rstrip()
+
+
+def main(argv=None):
+    formats = {"json": lambda report: json.dumps(report, indent=2, allow_nan=False),
+               "markdown": markdown, "daily": daily_csv, "quality": quality_csv}
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--input", type=Path, default=DEFAULT)
+    parser.add_argument("--start")
+    parser.add_argument("--end")
+    parser.add_argument("--channels", nargs="+", choices=analytics.UNITS)
+    parser.add_argument("--format", choices=formats, default="markdown")
+    args = parser.parse_args(argv)
+    try:
+        frame = select(load(args.input), args.start, args.end)
+        report = build(frame, args.channels)
+        text = formats[args.format](report)
+        print(text)
+        return 0
+    except (ValueError, OSError, OverflowError) as error:
+        print(f"Report failed: {error}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

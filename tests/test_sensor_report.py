@@ -81,3 +81,13 @@ class ReportTests(unittest.TestCase):
         out = r.quality_csv(r.build(self.frame.drop(index=7)))
         self.assertIn("irregular,", out)
         self.assertIn("constant,light", out)
+
+    def cli(self, *args):
+        with redirect_stdout(StringIO()) as out, redirect_stderr(StringIO()) as err:
+            code = r.main(list(args))
+        return code, out.getvalue(), err.getvalue()
+
+    def test_select_cli(self):
+        code, text, _ = self.cli("--start", "2026-01-07", "--channels", "co2", "--format", "json")
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(text)["profiles"][0]["unit"], "ppm")
