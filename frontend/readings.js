@@ -90,5 +90,18 @@ function daily(rows, key) {
     }));
 }
 
-const readings = { daily, moving, runs, quantile, summarize, selectReadings, metrics, csv };
+function plot(rows, key) {
+    if (!rows.length) return [];
+    const stats = summarize(rows, key);
+    const time = r => Date.parse(r.timestamp.replace(" ", "T") + "Z");
+    const first = time(rows[0]), duration = time(rows.at(-1)) - first;
+    const span = stats.high - stats.low;
+    return runs(rows).map(group => group.map(row => ({
+        x: duration ? 10 + 700 * (time(row) - first) / duration : 360,
+        y: span ? 148 - 136 * (row[key] - stats.low) / span : 80,
+        row
+    })));
+}
+
+const readings = { plot, daily, moving, runs, quantile, summarize, selectReadings, metrics, csv };
 if (typeof module !== "undefined") module.exports = readings;

@@ -61,3 +61,9 @@ test("day buckets retain flag counts and actual sample sizes", () => {
     assert.equal(days[1].mean, 32);
     assert.equal(days[1].flags, 1);
 });
+
+test("plot uses stable midpoints for constant and singleton selections", () => {
+    const single = readings.plot(rows.slice(1, 2), "temperature")[0][0];
+    assert.deepEqual([single.x, single.y], [360, 80]);
+    assert.equal(readings.plot(rows, "temperature")[0][1].x, 360);
+});
