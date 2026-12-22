@@ -249,6 +249,10 @@ def create_app(test_config: dict | None = None) -> Flask:
                 return jsonify(analytics.flatlines(selected({"minimum"}), channel, integer_option("minimum", 6)))
             if view == "comparison":
                 return jsonify(analytics.comparison(selected({"width"}), channel, integer_option("width", 6)))
+            if view == "rolling":
+                frame = selected({"width"})
+                means = analytics.rolling(frame, channel, integer_option("width", 6))
+                return jsonify([{"timestamp": stamp, "mean": value} for stamp, value in zip(frame["timestamp"], means)])
         except (ValueError, OverflowError) as exc:
             raise InvalidFilter(str(exc)) from exc
         raise InvalidFilter("unsupported analysis")

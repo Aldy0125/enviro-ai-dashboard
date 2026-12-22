@@ -302,6 +302,11 @@ class FlaskDashboardApiTests(unittest.TestCase):
         self.assertEqual(result["delta"], 12)
         self.assertEqual(self.client.get(path.replace("=1","=2")).status_code, 400)
 
+    def test_analysis_rolling(self):
+        path = "/api/analytics/rolling/temperature?width=2"
+        result = self.client.get(path).get_json()
+        self.assertEqual([r["mean"] for r in result], [None, 34])
+
 
 if __name__ == "__main__":
     unittest.main()
