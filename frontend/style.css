@@ -332,3 +332,5 @@ button:disabled { cursor: not-allowed; }
 
 .trend-options { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
 #trendEmpty { color: #92400e; margin: 12px 0; }
+
+.trend-scale { font-size: .85rem; line-height: 1.6; color: #475569; margin-bottom: 6px; }

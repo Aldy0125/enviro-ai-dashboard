@@ -88,6 +88,10 @@ function svgNode(tag, attributes) {
 
 function drawTrend(rows, key) {
     const plot = document.getElementById("trendPlot");
+    const range = readings.summarize(rows, key);
+    document.getElementById("trendScale").textContent = smoothing.selectedOptions[0].text +
+        " · Vertical range " + range.low.toFixed(2) + " – " + range.high.toFixed(2) +
+        " · " + rows[0].timestamp + " → " + rows.at(-1).timestamp;
     plot.replaceChildren();
     plot.setAttribute("aria-label", sensor.selectedOptions[0].text + " over elapsed time");
     for (const y of [12, 80, 148]) {
@@ -113,8 +117,9 @@ function renderTrends(rows) {
     const key = sensor.value;
     const width = Number(smoothing.value);
     const points = width === 1 ? rows : readings.moving(rows, key, width);
-    document.getElementById("trendPlot").hidden = !points.length;
+    document.getElementById("trendPlot").toggleAttribute("hidden", !points.length);
     document.getElementById("trendEmpty").hidden = Boolean(points.length);
+    document.getElementById("trendScale").hidden = !points.length;
     if (points.length) drawTrend(points, key);
     const stats = readings.summarize(rows, key);
     const summary = document.getElementById("trendStats");
