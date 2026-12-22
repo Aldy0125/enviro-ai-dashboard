@@ -129,6 +129,7 @@ def create_app(test_config: dict | None = None) -> Flask:
                 "/api/data/raw",
                 "/api/data/clean",
                 "/api/summary",
+                "/api/analytics",
                 "/api/daily",
                 "/api/anomaly",
                 "/api/visualization",
@@ -291,6 +292,19 @@ def create_app(test_config: dict | None = None) -> Flask:
     def strongest_analysis():
         frame = selected()
         return jsonify(analytics.strongest(frame))
+
+    @app.get("/api/analytics")
+    def analytics_catalog():
+        return jsonify({
+            "channels": analytics.UNITS,
+            "filters": ["start", "end", "condition", "label", "limit"],
+            "views": ["density", "gaps", "episodes", "agreement", "correlations", "strongest"],
+            "by_channel": {
+                "profile": [], "daily": [], "hourly": [], "diurnal": [], "jumps": [],
+                "contrast": [], "outliers": [], "flatlines": ["minimum"], "histogram": ["bins"],
+                "rolling": ["width"], "comparison": ["width"], "exceedance": ["threshold"]
+            },
+        })
 
     @app.get("/api/daily")
     def daily():

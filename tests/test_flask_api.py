@@ -353,6 +353,12 @@ class FlaskDashboardApiTests(unittest.TestCase):
         self.assertEqual(result, [])
         self.assertEqual(len(default_app.test_client().get(path).get_json()), 15)
 
+    def test_catalog(self):
+        catalog = self.client.get("/api/analytics").get_json()
+        self.assertIn("humidity", catalog["channels"])
+        self.assertEqual(catalog["by_channel"]["exceedance"], ["threshold"])
+        self.assertIn("/api/analytics", self.client.get("/").get_json()["available_endpoints"])
+
 
 if __name__ == "__main__":
     unittest.main()
