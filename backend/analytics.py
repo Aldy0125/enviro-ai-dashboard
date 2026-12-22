@@ -66,3 +66,11 @@ def change(series):
     first, last = float(series.iloc[0]), float(series.iloc[-1])
     diff = last - first
     return {"delta": round(diff, 4), "percent": round(100 * diff / abs(first), 4) if first else None}
+
+
+def profile(frame, channel):
+    data = values(frame, channel)
+    return {"channel": channel, "unit": UNITS[channel], "samples": len(data),
+            "mean": None if data.empty else round(float(data.mean()), 4),
+            "per_hour": slope(frame, channel), "change": change(data),
+            **percentiles(data), **dispersion(data), **extremes(frame, channel)}

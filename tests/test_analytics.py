@@ -40,3 +40,6 @@ class AnalyticsTests(unittest.TestCase):
 
     def test_change(self):
         self.assertEqual(a.change(pd.Series([0, 4])), {'delta': 4, 'percent': None})
+
+    def test_profile(self):
+        self.assertEqual(a.profile(self.frame,"temperature")["mean"], 24)
