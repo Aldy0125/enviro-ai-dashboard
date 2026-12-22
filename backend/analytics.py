@@ -90,3 +90,8 @@ def density(frame):
     expected = len(frame) + sum(row["skipped_slots"] for row in interruptions) if regular else None
     return {"samples": len(frame), "expected": expected, "interruptions": len(interruptions),
             "density_pct": round(100 * len(frame) / expected, 3) if expected else None}
+
+
+def segments(frame):
+    breaks = times(frame).diff().dt.total_seconds().ne(600).cumsum()
+    return [group.reset_index(drop=True) for _, group in frame.groupby(breaks.to_numpy())]
