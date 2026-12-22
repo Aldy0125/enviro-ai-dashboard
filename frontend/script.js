@@ -137,6 +137,11 @@ function renderTrends(rows) {
         pair.append(dt, dd);
         summary.append(pair);
     }
+    const breaks = readings.runs(rows).length - 1;
+    const longest = readings.longest(rows, key);
+    document.getElementById("trendQuality").textContent =
+        breaks + " breaks in the selection · Longest constant run " + longest + " samples" +
+        (breaks ? " · Filters can introduce gaps." : "");
     document.getElementById("trendDetail").textContent =
         sensor.selectedOptions[0].text + " · Mean " + stats.mean.toFixed(2) + " · First peak " + stats.peak;
 }
