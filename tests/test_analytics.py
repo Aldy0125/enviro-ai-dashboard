@@ -119,3 +119,10 @@ class AnalyticsTests(unittest.TestCase):
         self.assertEqual(len(a.episodes(self.frame)), 2)
         self.assertEqual(a.exceedance(self.frame, "pm25", 80)["above"], 0)
         self.assertEqual(a.exceedance(self.frame, "pm25", 79)["above"], 2)
+
+    def test_flatline_boundaries(self):
+        self.assertEqual(a.flatlines(self.frame.iloc[:0], "light"), [])
+        result = a.flatlines(self.frame, "light", 3)
+        self.assertEqual(result, [{"first":"2026-01-01 23:40:00", "last":"2026-01-02 00:00:00",
+                                   "samples":3, "value":30.0}])
+        json.dumps(result, allow_nan=False)

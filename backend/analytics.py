@@ -121,11 +121,13 @@ def flatlines(frame, channel, minimum=6):
     series = values(frame, channel)
     switched = series.ne(series.shift()) | times(frame).diff().dt.total_seconds().ne(600)
     result = []
-    for _, part in series.groupby(switched.cumsum()):
-        if len(part) >= minimum:
-            result.append({"first": frame.iloc[part.index[0]]["timestamp"],
-                           "last": frame.iloc[part.index[-1]]["timestamp"],
-                           "samples": len(part), "value": float(part.iloc[0])})
+    starts = np.flatnonzero(switched.to_numpy())
+    lengths = np.diff(np.append(starts, len(series)))
+    for i in np.flatnonzero(lengths >= minimum):
+        first, length = int(starts[i]), int(lengths[i])
+        result.append({"first": frame.iloc[first]["timestamp"],
+                       "last": frame.iloc[first + length - 1]["timestamp"],
+                       "samples": length, "value": float(series.iloc[first])})
     return result
 
 
