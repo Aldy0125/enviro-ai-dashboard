@@ -327,3 +327,5 @@ button:disabled { cursor: not-allowed; }
     #trendStats { grid-template-columns: repeat(2, minmax(0,1fr)); }
     #trends h2 { width: 100%; }
 }
+
+#trendPlot { display: block; width: 100%; margin-bottom: 14px; background: #f8fafc; border-radius: 10px; }

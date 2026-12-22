@@ -80,10 +80,35 @@ function getLimitedData() {
 const sensor = document.getElementById("channel");
 sensor.addEventListener("change", () => renderTrends(getLimitedData()));
 
+function svgNode(tag, attributes) {
+    const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+    return node;
+}
+
+function drawTrend(rows, key) {
+    const plot = document.getElementById("trendPlot");
+    plot.replaceChildren();
+    plot.setAttribute("aria-label", sensor.selectedOptions[0].text + " over elapsed time");
+    for (const y of [12, 80, 148]) {
+        plot.append(svgNode("line", { x1: 10, x2: 710, y1: y, y2: y, stroke: "#cbd5e1" }));
+    }
+    for (const group of readings.plot(rows, key)) {
+        if (group.length === 1) {
+            plot.append(svgNode("circle", { cx: group[0].x, cy: group[0].y, r: 4, fill: "#0f766e" }));
+            continue;
+        }
+        const points = group.map(point => point.x.toFixed(2) + "," + point.y.toFixed(2));
+        plot.append(svgNode("polyline", { points: points.join(" "), stroke: "#0f766e",
+            "stroke-width": 2.4, "stroke-linejoin": "round", fill: "none" }));
+    }
+}
+
 function renderTrends(rows) {
     document.getElementById("trends").hidden = !rows.length;
     if (!rows.length) return;
     const key = sensor.value;
+    drawTrend(rows, key);
     const stats = readings.summarize(rows, key);
     const summary = document.getElementById("trendStats");
     summary.replaceChildren();
@@ -123,7 +148,7 @@ function updateDashboard() {
     const available = typeof Chart === "function";
     const notice = document.getElementById("chartNotice");
     notice.hidden = available || data.length === 0;
-    notice.textContent = available ? "" : "Charts could not load. The readings table remains available.";
+    notice.textContent = available ? "" : "Chart.js unavailable. Selection trends and the readings table still work.";
     for (const id of ["charts", "anomaly"]) {
         document.getElementById(id).hidden = !available || !data.length;
     }
