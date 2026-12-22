@@ -104,3 +104,8 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("coverage", err)
         self.assertIn("29 samples", output)
+
+    def test_agreement(self):
+        frame = r.select(r.load(), "2026-01-02", "2026-01-03")
+        agreement = r.build(frame)["agreement"]
+        self.assertEqual(sum(sum(row.values()) for row in agreement.values()), 288)
