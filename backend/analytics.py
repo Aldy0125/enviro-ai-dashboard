@@ -15,3 +15,10 @@ def values(frame, channel):
     if not np.isfinite(result).all():
         raise ValueError("non-finite reading")
     return result.reset_index(drop=True)
+
+
+def times(frame):
+    result = pd.to_datetime(frame["timestamp"], format="%Y-%m-%d %H:%M:%S").reset_index(drop=True)
+    if result.isna().any() or not result.is_monotonic_increasing or result.duplicated().any():
+        raise ValueError("expected distinct chronological timestamps")
+    return result

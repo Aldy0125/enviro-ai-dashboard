@@ -22,3 +22,6 @@ class AnalyticsTests(unittest.TestCase):
         self.assertEqual(a.values(self.frame, "temperature").iloc[0], 20)
         with self.assertRaises(ValueError):
             a.values(self.frame, "timestamp")
+
+    def test_times(self):
+        self.assertEqual(a.times(self.frame).dt.hour.tolist(), [23, 23, 0, 0])
