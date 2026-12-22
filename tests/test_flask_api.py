@@ -335,6 +335,12 @@ class FlaskDashboardApiTests(unittest.TestCase):
         self.assertEqual(result[0]["span_minutes"], 0)
         self.assertEqual(result[0]["peak_pm25"], 120)
 
+    def test_analysis_agreement(self):
+        path = "/api/analytics/agreement"
+        result = self.client.get(path).get_json()
+        self.assertEqual(result["Unsafe"]["Anomaly"], 1)
+        self.assertEqual(result["Warning"]["Normal"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()
