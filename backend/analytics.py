@@ -100,11 +100,12 @@ def segments(frame):
 def rolling(frame, channel, width=6):
     if type(width) is not int or not 2 <= width <= 144:
         raise ValueError("expected a rolling width from 2 to 144")
-    output = []
-    for group in segments(frame):
-        means = values(group, channel).rolling(width).mean()
-        output.extend(None if pd.isna(v) else round(float(v), 4) for v in means)
-    return output
+    series = values(frame, channel)
+    breaks = times(frame).diff().dt.total_seconds().ne(600)
+    # A complete trailing window has exactly width-1 contiguous transitions.
+    ready = (~breaks).astype(int).rolling(width - 1).sum().eq(width - 1)
+    means = series.rolling(width).mean().where(ready)
+    return [None if pd.isna(v) else round(float(v), 4) for v in means]
 
 
 def jumps(frame, channel, count=5):

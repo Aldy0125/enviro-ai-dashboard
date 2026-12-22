@@ -126,3 +126,10 @@ class AnalyticsTests(unittest.TestCase):
         self.assertEqual(result, [{"first":"2026-01-01 23:40:00", "last":"2026-01-02 00:00:00",
                                    "samples":3, "value":30.0}])
         json.dumps(result, allow_nan=False)
+
+    def test_rolling_after_gap(self):
+        frame = self.frame.copy()
+        frame["timestamp"] = ["2026-01-01 00:00:00", "2026-01-01 01:00:00",
+                              "2026-01-01 01:10:00", "2026-01-01 01:20:00"]
+        self.assertEqual(a.rolling(frame, "temperature", 3), [None, None, None, 25.3333])
+        self.assertEqual(a.rolling(frame, "temperature", 12), [None] * 4)
