@@ -43,3 +43,9 @@ test("median and upper percentile interpolation leave source order intact", () =
     assert.equal(readings.quantile(rows, "temperature", .95), 33.6);
     assert.equal(rows[1].temperature, 34);
 });
+
+test("continuity spans midnight but splits across missing samples", () => {
+    assert.equal(readings.runs(rows).length, 1);
+    assert.equal(readings.runs([rows[0], rows[2]]).length, 2);
+    assert.deepEqual(readings.runs([]), []);
+});

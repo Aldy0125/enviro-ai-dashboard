@@ -50,5 +50,18 @@ function quantile(rows, key, probability) {
     return array[left] + (array[Math.ceil(offset)] - array[left]) * (offset - left);
 }
 
-const readings = { quantile, summarize, selectReadings, metrics, csv };
+function runs(rows) {
+    const groups = [];
+    let previous;
+    for (const row of rows) {
+        const stamp = Date.parse(row.timestamp.replace(" ", "T") + "Z");
+        if (!Number.isFinite(stamp)) throw new TypeError("Invalid timestamp");
+        if (stamp - previous !== 600000) groups.push([]);
+        groups.at(-1).push(row);
+        previous = stamp;
+    }
+    return groups;
+}
+
+const readings = { runs, quantile, summarize, selectReadings, metrics, csv };
 if (typeof module !== "undefined") module.exports = readings;
