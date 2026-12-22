@@ -262,6 +262,11 @@ def create_app(test_config: dict | None = None) -> Flask:
             raise InvalidFilter(str(exc)) from exc
         raise InvalidFilter("unsupported analysis")
 
+    @app.get("/api/analytics/density")
+    def density_analysis():
+        frame = selected()
+        return jsonify(analytics.density(frame))
+
     @app.get("/api/daily")
     def daily():
         frame = selected()

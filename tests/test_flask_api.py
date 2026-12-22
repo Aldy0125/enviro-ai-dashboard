@@ -314,6 +314,12 @@ class FlaskDashboardApiTests(unittest.TestCase):
         for query in ("", "?threshold=inf", "?threshold=nan"):
             self.assertEqual(self.client.get(path.split("?")[0]+query).status_code, 400)
 
+    def test_analysis_density(self):
+        path = "/api/analytics/density"
+        result = self.client.get(path).get_json()
+        self.assertEqual(result["density_pct"], 100)
+        self.assertIsNone(self.client.get(path+"?start=2030-01-01").get_json()["density_pct"])
+
 
 if __name__ == "__main__":
     unittest.main()
