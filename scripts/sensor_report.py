@@ -55,3 +55,13 @@ def select(frame, start=None, end=None):
     if frame.empty:
         raise ValueError("no samples in range")
     return frame.reset_index(drop=True)
+
+
+def build(frame, channels=None):
+    keys = list(analytics.UNITS) if channels is None else list(channels)
+    if not keys or len(keys) != len(set(keys)) or set(keys) - set(analytics.UNITS):
+        raise ValueError("choose distinct sensor channels")
+    result = {"version": 1, "first": frame.timestamp.iloc[0], "last": frame.timestamp.iloc[-1],
+              "coverage": analytics.density(frame),
+              "profiles": [analytics.profile(frame, key) for key in keys]}
+    return result

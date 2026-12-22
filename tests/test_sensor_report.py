@@ -36,3 +36,6 @@ class ReportTests(unittest.TestCase):
 
     def test_select(self):
         self.assertEqual(len(r.select(r.load(), "2026-01-02","2026-01-02")), 144)
+
+    def test_build(self):
+        self.assertEqual(len(r.build(self.frame)["profiles"]), 6)
