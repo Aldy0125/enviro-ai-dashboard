@@ -67,3 +67,6 @@ class AnalyticsTests(unittest.TestCase):
 
     def test_agreement(self):
         self.assertEqual(a.agreement(self.frame)["Warning"]["Anomaly"], 2)
+
+    def test_contrast(self):
+        self.assertEqual(a.contrast(self.frame,"co2")["difference"], 100)

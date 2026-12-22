@@ -142,3 +142,12 @@ def agreement(frame):
                                    & frame["anomaly_label"].eq(label)).sum())
                         for label in ("Normal", "Anomaly")}
             for condition in ("Normal", "Warning", "Unsafe")}
+
+
+def contrast(frame, channel):
+    data = values(frame, channel)
+    mask = frame["anomaly_label"].eq("Anomaly").to_numpy()
+    a, b = data[mask], data[~mask]
+    return {"anomaly_mean": round(float(a.mean()), 4) if len(a) else None,
+            "normal_mean": round(float(b.mean()), 4) if len(b) else None,
+            "difference": round(float(a.mean() - b.mean()), 4) if len(a) and len(b) else None}
