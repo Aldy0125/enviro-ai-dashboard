@@ -109,3 +109,9 @@ class ReportTests(unittest.TestCase):
         frame = r.select(r.load(), "2026-01-02", "2026-01-03")
         agreement = r.build(frame)["agreement"]
         self.assertEqual(sum(sum(row.values()) for row in agreement.values()), 288)
+
+    def test_bad_requests(self):
+        for args in [("--channels", "light", "light"), ("--start", "2029-01-01"),
+                     ("--start", "2026-01-03", "--end", "2026-01-01"), ("--min-density", "nan")]:
+            with self.subTest(args=args):
+                self.assertEqual(self.cli(*args)[0], 2)
