@@ -347,6 +347,12 @@ class FlaskDashboardApiTests(unittest.TestCase):
         self.assertIsNone(result["temperature"]["co2"])
         self.assertEqual(len(result), 6)
 
+    def test_analysis_strongest(self):
+        path = "/api/analytics/strongest"
+        result = self.client.get(path).get_json()
+        self.assertEqual(result, [])
+        self.assertEqual(len(default_app.test_client().get(path).get_json()), 15)
+
 
 if __name__ == "__main__":
     unittest.main()
