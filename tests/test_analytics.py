@@ -52,3 +52,6 @@ class AnalyticsTests(unittest.TestCase):
 
     def test_segments(self):
         self.assertEqual(a.segments(self.frame)[0].shape[0], 3)
+
+    def test_rolling(self):
+        self.assertEqual(a.rolling(self.frame,"temperature",2), [None, 21, 23, None])
