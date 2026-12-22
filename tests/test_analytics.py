@@ -85,3 +85,6 @@ class AnalyticsTests(unittest.TestCase):
 
     def test_comparison(self):
         self.assertEqual(a.comparison(self.frame,"temperature",2)["delta"], 6)
+
+    def test_histogram(self):
+        self.assertEqual(a.histogram(self.frame,"temperature",2)[0]["count"], 3)

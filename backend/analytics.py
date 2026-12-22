@@ -193,3 +193,14 @@ def comparison(frame, channel, width):
     return {"window": width, "earlier": round(float(earlier.mean()), 4),
             "recent": round(float(recent.mean()), 4),
             "delta": round(float(recent.mean() - earlier.mean()), 4)}
+
+
+def histogram(frame, channel, bins=10):
+    if type(bins) is not int or not 2 <= bins <= 40:
+        raise ValueError("expected 2–40 bins")
+    data = values(frame, channel)
+    if data.empty:
+        return []
+    counts, edges = np.histogram(data, bins=bins)
+    return [{"low": float(edges[i]), "high": float(edges[i+1]), "count": int(count)}
+            for i, count in enumerate(counts)]
