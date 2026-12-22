@@ -271,6 +271,12 @@ class FlaskDashboardApiTests(unittest.TestCase):
         self.assertEqual(result[0]["change"], 12)
         self.assertEqual(self.client.get(path+"?label=Normal").get_json(), [])
 
+    def test_analysis_contrast(self):
+        path = "/api/analytics/contrast/temperature"
+        result = self.client.get(path).get_json()
+        self.assertEqual(result["difference"], 12)
+        self.assertIsNone(self.client.get(path+"?label=Normal").get_json()["difference"])
+
 
 if __name__ == "__main__":
     unittest.main()
