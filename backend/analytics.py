@@ -113,3 +113,17 @@ def jumps(frame, channel, count=5):
     indices = delta[eligible].abs().nlargest(count).index
     return [{"timestamp": frame.iloc[i]["timestamp"], "change": round(float(delta[i]), 4)}
             for i in indices]
+
+
+def flatlines(frame, channel, minimum=6):
+    if type(minimum) is not int or minimum < 2:
+        raise ValueError("expected at least two samples")
+    series = values(frame, channel)
+    switched = series.ne(series.shift()) | times(frame).diff().dt.total_seconds().ne(600)
+    result = []
+    for _, part in series.groupby(switched.cumsum()):
+        if len(part) >= minimum:
+            result.append({"first": frame.iloc[part.index[0]]["timestamp"],
+                           "last": frame.iloc[part.index[-1]]["timestamp"],
+                           "samples": len(part), "value": float(part.iloc[0])})
+    return result

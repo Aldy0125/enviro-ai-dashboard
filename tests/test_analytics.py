@@ -58,3 +58,6 @@ class AnalyticsTests(unittest.TestCase):
 
     def test_jumps(self):
         self.assertEqual(a.jumps(self.frame,"humidity",1)[0]["change"], -2)
+
+    def test_flatlines(self):
+        self.assertEqual(a.flatlines(self.frame,"light",2)[0]["samples"], 3)
