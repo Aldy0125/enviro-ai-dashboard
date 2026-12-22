@@ -103,3 +103,9 @@ class AnalyticsTests(unittest.TestCase):
             self.assertEqual(a.buckets(empty, channel), [])
         self.assertEqual(a.episodes(empty), [])
         self.assertEqual(a.strongest(empty), [])
+
+    def test_irregular(self):
+        with self.assertRaises(ValueError):
+            a.times(self.frame.iloc[::-1])
+        self.frame.loc[9,"timestamp"] = "2026-01-02 00:09:00"
+        self.assertIsNone(a.density(self.frame)["density_pct"])
