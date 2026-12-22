@@ -28,3 +28,8 @@ class ReportTests(unittest.TestCase):
         self.frame.loc[0, "anomaly_label"] = "Unknown"
         with self.assertRaisesRegex(ValueError, "label"):
             r.validate(self.frame)
+
+    def test_bad_humidity(self):
+        self.frame.loc[0, "humidity"] = 120
+        with self.assertRaisesRegex(ValueError, "humidity"):
+            r.validate(self.frame)

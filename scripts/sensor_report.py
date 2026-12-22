@@ -34,4 +34,9 @@ def validate(frame):
         raise ValueError("unsupported anomaly label")
     if not frame["environment_condition"].isin(["Normal", "Warning", "Unsafe"]).all():
         raise ValueError("unsupported environment condition")
+    frame["timestamp"] = analytics.times(frame).dt.strftime("%Y-%m-%d %H:%M:%S").to_numpy()
+    if not frame["humidity"].between(0, 100).all() or frame["temperature"].lt(-273.15).any():
+        raise ValueError("invalid humidity or temperature")
+    if frame[["pm25", "co2", "light"]].lt(0).any().any():
+        raise ValueError("negative concentration or light")
     return frame
