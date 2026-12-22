@@ -213,3 +213,16 @@ def exceedance(frame, channel, limit):
     count = int(data.gt(limit).sum())
     return {"limit": limit, "above": count, "samples": len(data),
             "above_pct": round(100 * count / len(data), 3) if len(data) else None}
+
+
+def robust_outliers(frame, channel, cutoff=3.5):
+    data = values(frame, channel)
+    if len(data) < 3:
+        return []
+    diff = data - data.median()
+    mad = diff.abs().median()
+    if not mad:
+        return []
+    scores = 0.67449 * diff / mad
+    return [{"timestamp": frame.iloc[i]["timestamp"], "value": float(data[i]),
+             "modified_z": round(float(scores[i]), 4)} for i in scores[scores.abs() > cutoff].index]

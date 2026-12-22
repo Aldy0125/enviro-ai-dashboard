@@ -91,3 +91,6 @@ class AnalyticsTests(unittest.TestCase):
 
     def test_exceedance(self):
         self.assertEqual(a.exceedance(self.frame,"temperature",22)["above_pct"], 50)
+
+    def test_robust_outliers(self):
+        self.assertEqual(a.robust_outliers(self.frame,"light"), [])
