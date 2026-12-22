@@ -238,6 +238,14 @@ Open the usual dashboard. Check for the imported UTC label and seven total readi
     python -m ai_model.evaluate --paired --strength 0.25 --seeds 7 42 123
 
 
+## Inspect trends and gaps
+
+    python -m scripts.sensor_report --channels temperature humidity --format markdown
+    python -m scripts.sensor_report --format daily --start 2026-01-01 --end 2026-01-02
+
+These commands run from the repository root without starting Flask. The [analytics reference](backend/ANALYTICS.md) describes report formats and HTTP endpoints. Measurements filtered out by a selection may create apparent gaps.
+
+
 ## Run tests
 
 From the repository root:
