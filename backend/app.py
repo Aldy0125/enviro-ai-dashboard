@@ -247,6 +247,8 @@ def create_app(test_config: dict | None = None) -> Flask:
                 return jsonify(analytics.histogram(selected({"bins"}), channel, integer_option("bins", 10)))
             if view == "flatlines":
                 return jsonify(analytics.flatlines(selected({"minimum"}), channel, integer_option("minimum", 6)))
+            if view == "comparison":
+                return jsonify(analytics.comparison(selected({"width"}), channel, integer_option("width", 6)))
         except (ValueError, OverflowError) as exc:
             raise InvalidFilter(str(exc)) from exc
         raise InvalidFilter("unsupported analysis")
