@@ -86,4 +86,13 @@ def markdown(report):
     for row in report["profiles"]:
         lines.append(f"| {row['channel']} | {row['unit']} | {row['min']['value']} | "
                      f"{row['mean']} | {row['p50']} | {row['p95']} | {row['max']['value']} |")
+    lines += ["", "## Flagged runs", ""]
+    if not report["episodes"]:
+        lines.append("No flagged samples.")
+    for event in report["episodes"][:20]:
+        lines.append(f"- {event['first']} to {event['last']} · {event['samples']} samples")
+    if len(report["episodes"]) > 20:
+        lines.append("- Additional runs are included in JSON.")
+    lines += ["", "Each run joins consecutive flagged samples ten minutes apart. "
+              "Model flags are statistical observations."]
     return "\n".join(lines)
