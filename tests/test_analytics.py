@@ -82,3 +82,6 @@ class AnalyticsTests(unittest.TestCase):
 
     def test_diurnal(self):
         self.assertEqual(a.diurnal(self.frame,"co2")[0]["median"], 575)
+
+    def test_comparison(self):
+        self.assertEqual(a.comparison(self.frame,"temperature",2)["delta"], 6)

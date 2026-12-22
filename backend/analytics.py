@@ -183,3 +183,13 @@ def diurnal(frame, channel):
     groups = data.groupby(hours)
     return [{"hour": int(hour), "samples": len(group), "median": float(group.median())}
             for hour, group in groups]
+
+
+def comparison(frame, channel, width):
+    if type(width) is not int or width < 1 or width * 2 > len(frame):
+        raise ValueError("two full windows required")
+    data = values(frame, channel)
+    earlier, recent = data.iloc[-2*width:-width], data.iloc[-width:]
+    return {"window": width, "earlier": round(float(earlier.mean()), 4),
+            "recent": round(float(recent.mean()), 4),
+            "delta": round(float(recent.mean() - earlier.mean()), 4)}
