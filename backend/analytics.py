@@ -58,3 +58,11 @@ def slope(frame, channel):
     centered = hours - hours.mean()
     series = values(frame, channel)
     return round(float(centered.dot(series - series.mean()) / centered.dot(centered)), 6)
+
+
+def change(series):
+    if len(series) < 2:
+        return {"delta": None, "percent": None}
+    first, last = float(series.iloc[0]), float(series.iloc[-1])
+    diff = last - first
+    return {"delta": round(diff, 4), "percent": round(100 * diff / abs(first), 4) if first else None}

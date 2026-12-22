@@ -37,3 +37,6 @@ class AnalyticsTests(unittest.TestCase):
 
     def test_slope(self):
         self.assertEqual(a.slope(self.frame,"temperature"), 15.085714)
+
+    def test_change(self):
+        self.assertEqual(a.change(pd.Series([0, 4])), {'delta': 4, 'percent': None})
