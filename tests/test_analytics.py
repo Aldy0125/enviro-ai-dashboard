@@ -1,0 +1,24 @@
+import json
+import unittest
+
+import pandas as pd
+
+from backend import analytics as a
+
+
+class AnalyticsTests(unittest.TestCase):
+    def setUp(self):
+        self.frame = pd.DataFrame({
+            "timestamp": ["2026-01-01 23:40:00", "2026-01-01 23:50:00",
+                          "2026-01-02 00:00:00", "2026-01-02 00:20:00"],
+            "temperature": [20, 22, 24, 30], "humidity": [80, 78, 76, 70],
+            "pm25": [10, 20, 80, 80], "co2": [450, 500, 550, 600],
+            "light": [30, 30, 30, 30], "noise": [45, 50, 40, 50],
+            "anomaly_label": ["Normal", "Anomaly", "Anomaly", "Anomaly"],
+            "environment_condition": ["Normal", "Warning", "Unsafe", "Warning"],
+        }, index=[3, 5, 6, 9])
+
+    def test_values(self):
+        self.assertEqual(a.values(self.frame, "temperature").iloc[0], 20)
+        with self.assertRaises(ValueError):
+            a.values(self.frame, "timestamp")
