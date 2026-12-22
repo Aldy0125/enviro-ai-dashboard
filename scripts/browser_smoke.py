@@ -27,6 +27,11 @@ def exercise(browser, width, rows):
     expected_source = "Imported sensor capture · UTC" if width == 390 else "Full dataset summary · Simulated readings"
     assert page.inner_text("#sourceLabel") == expected_source
     assert page.is_visible("#chartNotice")
+    assert page.is_visible("#trendPlot")
+    assert page.locator("#trendPlot polyline").count() == 1
+    assert page.locator("#trendStats dd").count() == 4
+    latest = [r["temperature"] for r in rows[-50:]]
+    assert page.locator("#trendStats dd").first.inner_text() == f"{min(latest):.2f}"
     page.click("#older")
     assert "Page 2/" in page.inner_text("#tableCount")
     page.select_option("#label", "Anomaly")
