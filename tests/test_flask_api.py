@@ -260,6 +260,11 @@ class FlaskDashboardApiTests(unittest.TestCase):
         result = self.client.get(path).get_json()
         self.assertEqual((result[0]["high"], result[0]["low"]), (40, 28))
 
+    def test_analysis_diurnal(self):
+        path = "/api/analytics/diurnal/temperature"
+        result = self.client.get(path).get_json()
+        self.assertEqual(result, [{"hour":0, "median":34, "samples":2}])
+
 
 if __name__ == "__main__":
     unittest.main()
