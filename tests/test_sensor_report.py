@@ -121,3 +121,12 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(report["relationships"], [])
         self.assertIsNone(report["profiles"][0]["per_hour"])
         json.dumps(report, allow_nan=False)
+
+    def test_end_to_end(self):
+        from dataset.telemetry import prepare, save
+
+        fixture = Path(__file__).parent / "fixtures/campus.jsonl"
+        save(self.path, *prepare(fixture))
+        report = r.build(r.load(self.path / "anomaly_result.csv"))
+        self.assertEqual(report["coverage"]["density_pct"], 87.5)
+        self.assertEqual(report["gaps"][0]["skipped_slots"], 1)
