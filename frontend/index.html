@@ -115,6 +115,23 @@
                 <p id="selection" role="status" aria-live="polite"></p>
             </form>
 
+            <section class="chart-card" id="trends" aria-labelledby="trendTitle" hidden>
+                <div class="filter-box">
+                    <h2 id="trendTitle">Selection trends</h2>
+                    <label for="channel">Sensor</label>
+                    <select id="channel">
+                        <option value="temperature">Temperature (°C)</option>
+                        <option value="humidity">Humidity (%)</option>
+                        <option value="pm25">PM2.5 (µg/m³)</option>
+                        <option value="co2">CO₂ (ppm)</option>
+                        <option value="light">Light (lux)</option>
+                        <option value="noise">Noise (dB)</option>
+                    </select>
+                </div>
+                <dl id="trendStats"></dl>
+                <p id="trendDetail" aria-live="polite"></p>
+            </section>
+
             <p id="chartNotice" role="status" hidden></p>
             <section id="charts" class="chart-grid">
                 <div class="chart-card">

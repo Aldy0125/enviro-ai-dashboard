@@ -77,6 +77,33 @@ function getLimitedData() {
     });
 }
 
+const sensor = document.getElementById("channel");
+sensor.addEventListener("change", () => renderTrends(getLimitedData()));
+
+function renderTrends(rows) {
+    document.getElementById("trends").hidden = !rows.length;
+    if (!rows.length) return;
+    const key = sensor.value;
+    const stats = readings.summarize(rows, key);
+    const summary = document.getElementById("trendStats");
+    summary.replaceChildren();
+    const numbers = [
+        ["Minimum", stats.low], ["Median", readings.quantile(rows, key, .5)],
+        ["P95", readings.quantile(rows, key, .95)], ["Maximum", stats.high]
+    ];
+    for (const [title, value] of numbers) {
+        const pair = document.createElement("div");
+        const dt = document.createElement("dt");
+        const dd = document.createElement("dd");
+        dt.textContent = title;
+        dd.textContent = value.toFixed(2);
+        pair.append(dt, dd);
+        summary.append(pair);
+    }
+    document.getElementById("trendDetail").textContent =
+        sensor.selectedOptions[0].text + " · Mean " + stats.mean.toFixed(2) + " · First peak " + stats.peak;
+}
+
 function updateDashboard() {
     const data = getLimitedData();
 
@@ -91,6 +118,7 @@ function updateDashboard() {
         selection.textContent += " · " + stats.count + " flagged (" + stats.percent + "%) · Peak PM2.5 " + stats.peak;
     }
     document.getElementById("export").disabled = !data.length;
+    renderTrends(data);
     renderTable(data);
     const available = typeof Chart === "function";
     const notice = document.getElementById("chartNotice");

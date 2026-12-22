@@ -315,3 +315,15 @@ button:disabled { cursor: not-allowed; }
     #filters button { grid-column: 1 / -1; }
     input, select { min-width: 0; width: 100%; }
 }
+
+#trends h2 { margin: 0 auto 0 0; }
+#trendStats { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; margin: 20px 0; }
+#trendStats div { padding: 14px; background: #f0fdfa; border-radius: 10px; }
+#trendStats dt { font-size: .85rem; color: #115e59; }
+#trendStats dd { font-size: 1.4rem; font-weight: 700; overflow-wrap: anywhere; }
+#trendDetail { color: #334155; line-height: 1.6; }
+#trends { font-variant-numeric: tabular-nums; }
+@media (max-width: 650px) {
+    #trendStats { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    #trends h2 { width: 100%; }
+}
