@@ -109,3 +109,8 @@ class AnalyticsTests(unittest.TestCase):
             a.times(self.frame.iloc[::-1])
         self.frame.loc[9,"timestamp"] = "2026-01-02 00:09:00"
         self.assertIsNone(a.density(self.frame)["density_pct"])
+
+    def test_mad(self):
+        self.frame["temperature"] = [20, 21, 22, 100]
+        self.assertEqual(a.robust_outliers(self.frame,"temperature")[0]["value"], 100)
+        self.assertEqual(a.robust_outliers(self.frame.iloc[:2],"temperature"), [])
