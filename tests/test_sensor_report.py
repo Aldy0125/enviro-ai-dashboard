@@ -39,3 +39,9 @@ class ReportTests(unittest.TestCase):
 
     def test_build(self):
         self.assertEqual(len(r.build(self.frame)["profiles"]), 6)
+
+    def test_continuity(self):
+        self.frame["temperature"] = 23
+        result = r.build(self.frame.drop(index=10), ["temperature"])
+        self.assertEqual(len(result["flatlines"]["temperature"]), 2)
+        self.assertEqual(result["gaps"][0]["skipped_slots"], 1)

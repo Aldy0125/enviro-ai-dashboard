@@ -64,4 +64,6 @@ def build(frame, channels=None):
     result = {"version": 1, "first": frame.timestamp.iloc[0], "last": frame.timestamp.iloc[-1],
               "coverage": analytics.density(frame),
               "profiles": [analytics.profile(frame, key) for key in keys]}
+    result["gaps"] = analytics.gaps(frame)
+    result["flatlines"] = {key: analytics.flatlines(frame, key) for key in keys}
     return result
