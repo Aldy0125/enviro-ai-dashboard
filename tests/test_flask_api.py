@@ -372,6 +372,14 @@ class FlaskDashboardApiTests(unittest.TestCase):
                     url += "&threshold=35"
                 self.assertEqual(client.get(url).status_code, 200)
 
+    def test_options(self):
+        for suffix in ["profile/temperature?bins=4", "rolling/noise?width=1",
+                       "unknown/co2", "histogram/light?width=3", "density?minimum=30"]:
+            with self.subTest(suffix=suffix):
+                response = self.client.get("/api/analytics/" + suffix)
+                self.assertEqual(response.status_code, 400)
+                self.assertEqual(response.get_json()["error"], "invalid_filter")
+
 
 if __name__ == "__main__":
     unittest.main()
