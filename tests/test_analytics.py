@@ -88,3 +88,6 @@ class AnalyticsTests(unittest.TestCase):
 
     def test_histogram(self):
         self.assertEqual(a.histogram(self.frame,"temperature",2)[0]["count"], 3)
+
+    def test_exceedance(self):
+        self.assertEqual(a.exceedance(self.frame,"temperature",22)["above_pct"], 50)

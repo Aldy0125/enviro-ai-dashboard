@@ -204,3 +204,12 @@ def histogram(frame, channel, bins=10):
     counts, edges = np.histogram(data, bins=bins)
     return [{"low": float(edges[i]), "high": float(edges[i+1]), "count": int(count)}
             for i, count in enumerate(counts)]
+
+
+def exceedance(frame, channel, limit):
+    if type(limit) not in (int, float) or not math.isfinite(limit):
+        raise ValueError("expected a finite threshold")
+    data = values(frame, channel)
+    count = int(data.gt(limit).sum())
+    return {"limit": limit, "above": count, "samples": len(data),
+            "above_pct": round(100 * count / len(data), 3) if len(data) else None}
