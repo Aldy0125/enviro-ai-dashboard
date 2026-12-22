@@ -359,6 +359,19 @@ class FlaskDashboardApiTests(unittest.TestCase):
         self.assertEqual(catalog["by_channel"]["exceedance"], ["threshold"])
         self.assertIn("/api/analytics", self.client.get("/").get_json()["available_endpoints"])
 
+    def test_all_views(self):
+        catalog = self.client.get("/api/analytics").get_json()
+        client = default_app.test_client()
+        for view in catalog["views"]:
+            with self.subTest(view=view):
+                self.assertEqual(client.get(f"/api/analytics/{view}?limit=20").status_code, 200)
+        for view in catalog["by_channel"]:
+            with self.subTest(view=view):
+                url = f"/api/analytics/{view}/pm25?limit=20"
+                if view == "exceedance":
+                    url += "&threshold=35"
+                self.assertEqual(client.get(url).status_code, 200)
+
 
 if __name__ == "__main__":
     unittest.main()
