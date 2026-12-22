@@ -113,7 +113,12 @@ smoothing.addEventListener("change", () => renderTrends(getLimitedData()));
 
 function renderTrends(rows) {
     document.getElementById("trends").hidden = !rows.length;
-    if (!rows.length) return;
+    document.querySelector('a[href="#trends"]').hidden = !rows.length;
+    if (!rows.length) {
+        document.getElementById("dailyBody").replaceChildren();
+        document.getElementById("trendPlot").replaceChildren();
+        return;
+    }
     const key = sensor.value;
     const width = Number(smoothing.value);
     const points = width === 1 ? rows : readings.moving(rows, key, width);
@@ -389,7 +394,12 @@ function generateInsight(summary) {
         "to compare model predictions with the threshold rules.";
 }
 
-document.getElementById("filters").addEventListener("reset", () => setTimeout(updateDashboard, 0));
+document.getElementById("filters").addEventListener("reset", () => {
+    sensor.selectedIndex = 0;
+    smoothing.selectedIndex = 0;
+    document.getElementById("dailyBreakdown").open = false;
+    setTimeout(updateDashboard, 0);
+});
 const filters = ["start", "end", "dataLimit", "label", "condition"];
 filters.forEach(id => document.getElementById(id).addEventListener("change", updateDashboard));
 
