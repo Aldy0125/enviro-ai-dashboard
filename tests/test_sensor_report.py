@@ -63,3 +63,8 @@ class ReportTests(unittest.TestCase):
         self.frame["anomaly_label"] = "Normal"
         result = r.build(self.frame)
         self.assertIsNone(result["contrast"]["humidity"]["difference"])
+
+    def test_markdown(self):
+        text = r.markdown(r.build(self.frame, ["pm25"]))
+        self.assertIn("µg/m³", text)
+        self.assertNotIn("| humidity |", text)

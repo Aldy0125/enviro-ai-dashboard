@@ -74,3 +74,16 @@ def build(frame, channels=None):
     result["days"] = {key: analytics.buckets(frame, key) for key in keys}
     result["contrast"] = {key: analytics.contrast(frame, key) for key in keys}
     return result
+
+
+def markdown(report):
+    coverage = report["coverage"]
+    lines = ["# Sensor window", "", f"{report['first']} through {report['last']}", "",
+             f"{coverage['samples']} samples · {report['flagged']} flagged · "
+             f"{coverage['interruptions']} irregular intervals", "",
+             "| Channel | Unit | Minimum | Mean | Median | P95 | Maximum |",
+             "|---|---|---:|---:|---:|---:|---:|"]
+    for row in report["profiles"]:
+        lines.append(f"| {row['channel']} | {row['unit']} | {row['min']['value']} | "
+                     f"{row['mean']} | {row['p50']} | {row['p95']} | {row['max']['value']} |")
+    return "\n".join(lines)
