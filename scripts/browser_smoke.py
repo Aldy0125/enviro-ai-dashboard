@@ -32,6 +32,14 @@ def exercise(browser, width, rows):
     assert page.locator("#trendStats dd").count() == 4
     latest = [r["temperature"] for r in rows[-50:]]
     assert page.locator("#trendStats dd").first.inner_text() == f"{min(latest):.2f}"
+    page.select_option("#channel", "pm25")
+    assert "PM2.5" in page.inner_text("#trendDetail")
+    original_stats = page.inner_text("#trendStats")
+    page.select_option("#smoothing", "6")
+    assert "6-sample mean" in page.inner_text("#trendScale")
+    assert page.inner_text("#trendStats") == original_stats
+    points = page.locator("#trendPlot polyline").get_attribute("points")
+    assert len(points.split()) == 45
     page.click("#older")
     assert "Page 2/" in page.inner_text("#tableCount")
     page.select_option("#label", "Anomaly")
