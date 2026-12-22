@@ -214,9 +214,15 @@ The API URL defaults to `http://127.0.0.1:5000`. To override it, define `window.
 
 ### Explore the dashboard
 
-The top cards describe all simulated samples. Choose a date range, model label and sensor condition to update the charts, selection statistics and table. Reset returns to the latest 50 readings. The table displays twenty rows per page, newest first. CSV exports include the entire selection in chronological order.
+The top cards describe the full dataset currently served by Flask. Choose a date range, model label and sensor condition to update the charts, selection statistics and table. Reset returns to the latest 50 readings. The table displays twenty rows per page, newest first. CSV exports include the entire selection in chronological order.
 
-If the chart CDN is unavailable, filters, pagination and CSV download still work. Use Refresh data to retry both API requests.
+### Read a trend across gaps
+
+In Selection trends, choose a sensor and switch from observed readings to the 6-sample mean. Fifty uninterrupted samples produce 45 plotted averages. Every gap restarts the six-reading window. A sparse selection may leave no complete windows. Choose Observed readings to see the individual points again.
+
+Minimum, median, P95, maximum and the daily table always use the raw selection. The vertical range follows the plotted series. Review the timestamps when comparing two selections because the interval between samples may vary. A constant reading can reflect a stable signal or a sensor problem.
+
+The SVG trend, filters, daily table, pagination and CSV download work when the Chart.js CDN is unavailable. The dashboard still requires the Flask API for sensor readings. Use Refresh data to retry both requests.
 
 ## Try a campus sensor capture
 
