@@ -144,6 +144,19 @@
                 <p id="trendQuality"></p>
                 <p id="trendEpisodes"></p>
                 <p id="trendDetail" aria-live="polite"></p>
+                <details id="dailyBreakdown">
+                    <summary>Daily readings</summary>
+                    <div class="daily-scroll">
+                        <table>
+                            <caption id="dailyCaption"></caption>
+                            <thead><tr>
+                                <th scope="col">Day</th><th scope="col">Count</th><th scope="col">Low</th>
+                                <th scope="col">Mean</th><th scope="col">High</th><th scope="col">Flagged</th>
+                            </tr></thead>
+                            <tbody id="dailyBody"></tbody>
+                        </table>
+                    </div>
+                </details>
             </section>
 
             <p id="chartNotice" role="status" hidden></p>

@@ -137,6 +137,15 @@ function renderTrends(rows) {
         pair.append(dt, dd);
         summary.append(pair);
     }
+    const daily = document.getElementById("dailyBody");
+    daily.replaceChildren();
+    document.getElementById("dailyCaption").textContent = sensor.selectedOptions[0].text + " · Raw selection";
+    for (const day of readings.daily(rows, key)) {
+        const line = document.createElement("tr");
+        [day.day, day.count, day.low.toFixed(2), day.mean.toFixed(2), day.high.toFixed(2), day.flags]
+            .forEach(value => appendTextCell(line, value));
+        daily.append(line);
+    }
     const flagged = readings.episodes(rows);
     const recent = flagged.at(-1);
     document.getElementById("trendEpisodes").textContent = recent

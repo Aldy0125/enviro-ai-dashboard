@@ -338,3 +338,8 @@ button:disabled { cursor: not-allowed; }
 #trendQuality { color: #115e59; margin-bottom: 6px; line-height: 1.5; }
 
 #trendEpisodes { margin-bottom: 6px; line-height: 1.5; color: #334155; }
+
+#dailyBreakdown { margin-top: 16px; border-top: 1px solid #e2e8f0; padding-top: 12px; }
+#dailyBreakdown summary { color: #0f766e; font-weight: bold; cursor: pointer; }
+.daily-scroll { overflow: auto; max-height: 24rem; margin-top: 14px; }
+.daily-scroll table { min-width: 580px; }
