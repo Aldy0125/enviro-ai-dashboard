@@ -48,3 +48,13 @@ def extremes(frame, channel):
     for key, index in (("min", series.idxmin()), ("max", series.idxmax())):
         result[key] = {"value": float(series.iloc[index]), "timestamp": frame.iloc[index]["timestamp"]}
     return result
+
+
+def slope(frame, channel):
+    if len(frame) < 2:
+        return None
+    stamps = times(frame)
+    hours = (stamps - stamps.iloc[0]).dt.total_seconds() / 3600
+    centered = hours - hours.mean()
+    series = values(frame, channel)
+    return round(float(centered.dot(series - series.mean()) / centered.dot(centered)), 6)

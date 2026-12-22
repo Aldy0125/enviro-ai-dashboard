@@ -34,3 +34,6 @@ class AnalyticsTests(unittest.TestCase):
 
     def test_extremes(self):
         self.assertEqual(a.extremes(self.frame,"pm25")["max"]["timestamp"], '2026-01-02 00:00:00')
+
+    def test_slope(self):
+        self.assertEqual(a.slope(self.frame,"temperature"), 15.085714)
