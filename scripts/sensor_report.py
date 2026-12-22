@@ -132,10 +132,13 @@ def main(argv=None):
     parser.add_argument("--channels", nargs="+", choices=analytics.UNITS)
     parser.add_argument("--format", choices=formats, default="markdown")
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--min-density", type=float, help="fail below this percent on the ten-minute grid")
     args = parser.parse_args(argv)
     try:
         frame = select(load(args.input), args.start, args.end)
         report = build(frame, args.channels)
+        if args.min_density is not None and not 0 <= args.min_density <= 100:
+            raise ValueError("invalid minimum density")
         text = formats[args.format](report)
         if args.output:
             def private(path, flags):
@@ -145,6 +148,10 @@ def main(argv=None):
                 file.write(text + "\n")
         else:
             print(text)
+        density = report["coverage"]["density_pct"]
+        if args.min_density is not None and (density is None or density < args.min_density):
+            print("Insufficient or irregular coverage", file=sys.stderr)
+            return 1
         return 0
     except (ValueError, OSError, OverflowError) as error:
         print(f"Report failed: {error}", file=sys.stderr)

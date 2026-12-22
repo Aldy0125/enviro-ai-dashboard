@@ -97,3 +97,10 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(self.cli(*args)[0], 0)
         self.assertEqual(self.cli(*args)[0], 2)
         self.assertTrue(self.path.read_text().startswith("day,channel"))
+
+    def test_density(self):
+        self.frame.drop(index=2).to_csv(self.path, index=False)
+        code, output, err = self.cli("--input", str(self.path), "--min-density", "99")
+        self.assertEqual(code, 1)
+        self.assertIn("coverage", err)
+        self.assertIn("29 samples", output)
