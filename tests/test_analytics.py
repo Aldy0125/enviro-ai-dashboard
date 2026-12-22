@@ -94,3 +94,12 @@ class AnalyticsTests(unittest.TestCase):
 
     def test_robust_outliers(self):
         self.assertEqual(a.robust_outliers(self.frame,"light"), [])
+
+    def test_empty(self):
+        empty = self.frame.iloc[:0]
+        for channel in a.UNITS:
+            json.dumps(a.profile(empty, channel), allow_nan=False)
+            self.assertEqual(a.rolling(empty, channel), [])
+            self.assertEqual(a.buckets(empty, channel), [])
+        self.assertEqual(a.episodes(empty), [])
+        self.assertEqual(a.strongest(empty), [])
