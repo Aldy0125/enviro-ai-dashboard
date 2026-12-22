@@ -231,6 +231,8 @@ def create_app(test_config: dict | None = None) -> Flask:
                 return jsonify(analytics.buckets(selected(), channel))
             if view == "diurnal":
                 return jsonify(analytics.diurnal(selected(), channel))
+            if view == "jumps":
+                return jsonify(analytics.jumps(selected(), channel))
         except (ValueError, OverflowError) as exc:
             raise InvalidFilter(str(exc)) from exc
         raise InvalidFilter("unsupported analysis")
