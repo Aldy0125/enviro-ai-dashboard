@@ -45,3 +45,7 @@ class ReportTests(unittest.TestCase):
         result = r.build(self.frame.drop(index=10), ["temperature"])
         self.assertEqual(len(result["flatlines"]["temperature"]), 2)
         self.assertEqual(result["gaps"][0]["skipped_slots"], 1)
+
+    def test_events(self):
+        report = r.build(self.frame)
+        self.assertEqual(sum(event["samples"] for event in report["episodes"]), report["flagged"])

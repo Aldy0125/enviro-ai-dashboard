@@ -66,4 +66,7 @@ def build(frame, channels=None):
               "profiles": [analytics.profile(frame, key) for key in keys]}
     result["gaps"] = analytics.gaps(frame)
     result["flatlines"] = {key: analytics.flatlines(frame, key) for key in keys}
+    result["episodes"] = analytics.episodes(frame)
+    result["agreement"] = analytics.agreement(frame)
+    result["flagged"] = int(frame.anomaly_label.eq("Anomaly").sum())
     return result
