@@ -40,6 +40,10 @@ def exercise(browser, width, rows):
     assert page.inner_text("#trendStats") == original_stats
     points = page.locator("#trendPlot polyline").get_attribute("points")
     assert len(points.split()) == 45
+    page.click("#dailyBreakdown summary")
+    counts = page.locator("#dailyBody tr td:nth-child(2)").all_text_contents()
+    assert sum(map(int, counts)) == 50
+    assert page.evaluate("document.documentElement.scrollWidth") <= width
     page.click("#older")
     assert "Page 2/" in page.inner_text("#tableCount")
     page.select_option("#label", "Anomaly")
