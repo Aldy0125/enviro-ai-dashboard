@@ -82,3 +82,11 @@ def gaps(frame):
              "seconds": int(seconds.iloc[i]),
              "skipped_slots": int(seconds.iloc[i] / 600) - 1 if seconds.iloc[i] % 600 == 0 else None}
             for i in range(1, len(seconds)) if seconds.iloc[i] != 600]
+
+
+def density(frame):
+    interruptions = gaps(frame)
+    regular = all(row["skipped_slots"] is not None for row in interruptions)
+    expected = len(frame) + sum(row["skipped_slots"] for row in interruptions) if regular else None
+    return {"samples": len(frame), "expected": expected, "interruptions": len(interruptions),
+            "density_pct": round(100 * len(frame) / expected, 3) if expected else None}

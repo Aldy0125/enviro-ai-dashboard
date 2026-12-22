@@ -46,3 +46,6 @@ class AnalyticsTests(unittest.TestCase):
 
     def test_gaps(self):
         self.assertEqual(a.gaps(self.frame)[0]["skipped_slots"], 1)
+
+    def test_density(self):
+        self.assertEqual(a.density(self.frame)["density_pct"], 80)
