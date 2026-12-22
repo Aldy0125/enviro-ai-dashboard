@@ -72,3 +72,6 @@ class ReportTests(unittest.TestCase):
     def test_clean(self):
         self.frame["anomaly_label"] = "Normal"
         self.assertIn("No flagged samples", r.markdown(r.build(self.frame)))
+
+    def test_daily_csv(self):
+        self.assertEqual(len(r.daily_csv(r.build(self.frame)).splitlines()), 7)

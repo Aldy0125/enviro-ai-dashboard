@@ -96,3 +96,14 @@ def markdown(report):
     lines += ["", "Each run joins consecutive flagged samples ten minutes apart. "
               "Model flags are statistical observations."]
     return "\n".join(lines)
+
+
+def daily_csv(report):
+    output = io.StringIO()
+    writer = csv.writer(output, lineterminator="\n")
+    writer.writerow(["day", "channel", "unit", "samples", "low", "mean", "high"])
+    for channel, rows in report["days"].items():
+        for row in rows:
+            writer.writerow([row["period"], channel, analytics.UNITS[channel], row["samples"],
+                             row["low"], row["mean"], row["high"]])
+    return output.getvalue().rstrip()
