@@ -329,6 +329,12 @@ class FlaskDashboardApiTests(unittest.TestCase):
         frame.to_csv(self.anomaly_path, index=False)
         self.assertEqual(self.client.get(path).get_json()[0]["skipped_slots"], 5)
 
+    def test_analysis_episodes(self):
+        path = "/api/analytics/episodes"
+        result = self.client.get(path).get_json()
+        self.assertEqual(result[0]["span_minutes"], 0)
+        self.assertEqual(result[0]["peak_pm25"], 120)
+
 
 if __name__ == "__main__":
     unittest.main()
