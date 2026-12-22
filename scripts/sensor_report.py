@@ -40,3 +40,18 @@ def validate(frame):
     if frame[["pm25", "co2", "light"]].lt(0).any().any():
         raise ValueError("negative concentration or light")
     return frame
+
+
+def select(frame, start=None, end=None):
+    for value in (start, end):
+        if value is not None and date.fromisoformat(value).isoformat() != value:
+            raise ValueError("use YYYY-MM-DD")
+    if start and end and start > end:
+        raise ValueError("reversed date range")
+    if start:
+        frame = frame[frame.timestamp.str[:10] >= start]
+    if end:
+        frame = frame[frame.timestamp.str[:10] <= end]
+    if frame.empty:
+        raise ValueError("no samples in range")
+    return frame.reset_index(drop=True)

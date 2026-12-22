@@ -33,3 +33,6 @@ class ReportTests(unittest.TestCase):
         self.frame.loc[0, "humidity"] = 120
         with self.assertRaisesRegex(ValueError, "humidity"):
             r.validate(self.frame)
+
+    def test_select(self):
+        self.assertEqual(len(r.select(r.load(), "2026-01-02","2026-01-02")), 144)
