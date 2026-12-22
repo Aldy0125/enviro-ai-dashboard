@@ -135,3 +135,10 @@ def episodes(frame):
              "samples": len(group), "span_minutes": 10 * (len(group) - 1),
              "peak_pm25": float(group["pm25"].max()), "peak_co2": float(group["co2"].max())}
             for group in segments(flagged)]
+
+
+def agreement(frame):
+    return {condition: {label: int((frame["environment_condition"].eq(condition)
+                                   & frame["anomaly_label"].eq(label)).sum())
+                        for label in ("Normal", "Anomaly")}
+            for condition in ("Normal", "Warning", "Unsafe")}

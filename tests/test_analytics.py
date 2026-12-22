@@ -64,3 +64,6 @@ class AnalyticsTests(unittest.TestCase):
 
     def test_episodes(self):
         self.assertEqual(a.episodes(self.frame)[0]["span_minutes"], 10)
+
+    def test_agreement(self):
+        self.assertEqual(a.agreement(self.frame)["Warning"]["Anomaly"], 2)
