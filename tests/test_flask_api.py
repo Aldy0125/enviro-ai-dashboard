@@ -277,6 +277,12 @@ class FlaskDashboardApiTests(unittest.TestCase):
         self.assertEqual(result["difference"], 12)
         self.assertIsNone(self.client.get(path+"?label=Normal").get_json()["difference"])
 
+    def test_analysis_outliers(self):
+        path = "/api/analytics/outliers/temperature"
+        result = self.client.get(path).get_json()
+        self.assertEqual(result, [])
+        self.assertIsInstance(default_app.test_client().get(path).get_json(), list)
+
 
 if __name__ == "__main__":
     unittest.main()

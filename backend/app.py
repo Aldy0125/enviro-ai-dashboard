@@ -235,6 +235,8 @@ def create_app(test_config: dict | None = None) -> Flask:
                 return jsonify(analytics.jumps(selected(), channel))
             if view == "contrast":
                 return jsonify(analytics.contrast(selected(), channel))
+            if view == "outliers":
+                return jsonify(analytics.robust_outliers(selected(), channel))
         except (ValueError, OverflowError) as exc:
             raise InvalidFilter(str(exc)) from exc
         raise InvalidFilter("unsupported analysis")
