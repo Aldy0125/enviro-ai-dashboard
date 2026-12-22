@@ -127,3 +127,11 @@ def flatlines(frame, channel, minimum=6):
                            "last": frame.iloc[part.index[-1]]["timestamp"],
                            "samples": len(part), "value": float(part.iloc[0])})
     return result
+
+
+def episodes(frame):
+    flagged = frame[frame["anomaly_label"].eq("Anomaly")]
+    return [{"first": group.iloc[0]["timestamp"], "last": group.iloc[-1]["timestamp"],
+             "samples": len(group), "span_minutes": 10 * (len(group) - 1),
+             "peak_pm25": float(group["pm25"].max()), "peak_co2": float(group["co2"].max())}
+            for group in segments(flagged)]

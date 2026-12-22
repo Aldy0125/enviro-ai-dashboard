@@ -61,3 +61,6 @@ class AnalyticsTests(unittest.TestCase):
 
     def test_flatlines(self):
         self.assertEqual(a.flatlines(self.frame,"light",2)[0]["samples"], 3)
+
+    def test_episodes(self):
+        self.assertEqual(a.episodes(self.frame)[0]["span_minutes"], 10)
