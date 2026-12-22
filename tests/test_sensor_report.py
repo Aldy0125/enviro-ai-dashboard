@@ -1,0 +1,25 @@
+from contextlib import redirect_stdout, redirect_stderr
+from io import StringIO
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+from scripts import sensor_report as r
+
+
+class ReportTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.data = r.load().head(30)
+
+    def setUp(self):
+        self.frame = self.data.copy()
+        directory = TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.path = Path(directory.name) / "test.csv"
+
+    def test_csv(self):
+        self.frame.drop(columns="temperature").to_csv(self.path, index=False)
+        with self.assertRaises(ValueError):
+            r.load(self.path)
