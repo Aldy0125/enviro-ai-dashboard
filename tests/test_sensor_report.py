@@ -54,3 +54,7 @@ class ReportTests(unittest.TestCase):
         result = r.build(self.frame, ["temperature", "humidity"])
         self.assertEqual(len(result["relationships"]), 1)
         self.assertEqual(r.build(self.frame, ["noise"])["relationships"], [])
+
+    def test_days(self):
+        daily = r.build(self.frame, ["noise"])["days"]["noise"]
+        self.assertEqual(daily[0]["samples"], 30)
