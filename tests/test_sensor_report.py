@@ -58,3 +58,8 @@ class ReportTests(unittest.TestCase):
     def test_days(self):
         daily = r.build(self.frame, ["noise"])["days"]["noise"]
         self.assertEqual(daily[0]["samples"], 30)
+
+    def test_single_label(self):
+        self.frame["anomaly_label"] = "Normal"
+        result = r.build(self.frame)
+        self.assertIsNone(result["contrast"]["humidity"]["difference"])

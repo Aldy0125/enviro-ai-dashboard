@@ -72,4 +72,5 @@ def build(frame, channels=None):
     result["relationships"] = [item for item in analytics.strongest(frame)
                                if item["a"] in keys and item["b"] in keys][:5]
     result["days"] = {key: analytics.buckets(frame, key) for key in keys}
+    result["contrast"] = {key: analytics.contrast(frame, key) for key in keys}
     return result
