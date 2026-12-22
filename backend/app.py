@@ -12,6 +12,11 @@ import pandas as pd
 from flask import Flask, jsonify, request
 from flask_cors import CORS
 
+if __package__:
+    from . import analytics
+else:
+    import analytics
+
 ROOT_DIR = Path(__file__).resolve().parents[1]
 RAW_DATA_PATH = ROOT_DIR / "dataset" / "raw_data.csv"
 CLEAN_DATA_PATH = ROOT_DIR / "dataset" / "clean_data.csv"
@@ -166,8 +171,8 @@ def create_app(test_config: dict | None = None) -> Flask:
             "max_co2": round(float(dataframe["co2"].max()), 2),
         })
 
-    def window(dataframe):
-        allowed = {"start", "end", "limit", "condition", "label"}
+    def window(dataframe, extra=()):
+        allowed = {"start", "end", "limit", "condition", "label", *extra}
         if any(k not in allowed or len(request.args.getlist(k)) != 1 for k in request.args):
             raise ValueError("unknown or repeated filter")
         label = request.args.get("label")
@@ -199,10 +204,10 @@ def create_app(test_config: dict | None = None) -> Flask:
             dataframe = dataframe.tail(int(raw))
         return dataframe
 
-    def selected():
+    def selected(extra=()):
         frame = read_dataset("ANOMALY_DATA_PATH", ANOMALY_COLUMNS)
         try:
-            return window(frame)
+            return window(frame, extra)
         except ValueError as exc:
             raise InvalidFilter(str(exc)) from exc
 
@@ -212,6 +217,12 @@ def create_app(test_config: dict | None = None) -> Flask:
     @app.errorhandler(InvalidFilter)
     def invalid_filter(error):
         return jsonify(error="invalid_filter", message=str(error)), 400
+
+    @app.get("/api/analytics/profile/<channel>")
+    def channel_profile(channel):
+        if channel not in analytics.UNITS:
+            raise InvalidFilter("unsupported channel")
+        return jsonify(analytics.profile(selected(), channel))
 
     @app.get("/api/daily")
     def daily():

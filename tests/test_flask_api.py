@@ -245,6 +245,11 @@ class FlaskDashboardApiTests(unittest.TestCase):
         self.assertEqual(client.get("/api/daily").get_json()[0]["samples"], 7)
         self.assertEqual(len(client.get("/api/visualization?condition=Unsafe").get_json()), 2)
 
+    def test_profile(self):
+        response = self.client.get("/api/analytics/profile/temperature?label=Anomaly")
+        self.assertEqual(response.get_json()["mean"], 40)
+        self.assertEqual(self.client.get("/api/analytics/profile/status").status_code, 400)
+
 
 if __name__ == "__main__":
     unittest.main()
