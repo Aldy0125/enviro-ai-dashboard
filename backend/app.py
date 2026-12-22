@@ -218,11 +218,18 @@ def create_app(test_config: dict | None = None) -> Flask:
     def invalid_filter(error):
         return jsonify(error="invalid_filter", message=str(error)), 400
 
-    @app.get("/api/analytics/profile/<channel>")
-    def channel_profile(channel):
+    @app.get("/api/analytics/<view>/<channel>")
+    def channel_analysis(view, channel):
         if channel not in analytics.UNITS:
             raise InvalidFilter("unsupported channel")
-        return jsonify(analytics.profile(selected(), channel))
+        try:
+            if view == "profile":
+                return jsonify(analytics.profile(selected(), channel))
+            if view == "hourly":
+                return jsonify(analytics.buckets(selected(), channel, "hour"))
+        except (ValueError, OverflowError) as exc:
+            raise InvalidFilter(str(exc)) from exc
+        raise InvalidFilter("unsupported analysis")
 
     @app.get("/api/daily")
     def daily():

@@ -250,6 +250,11 @@ class FlaskDashboardApiTests(unittest.TestCase):
         self.assertEqual(response.get_json()["mean"], 40)
         self.assertEqual(self.client.get("/api/analytics/profile/status").status_code, 400)
 
+    def test_hours(self):
+        result = self.client.get("/api/analytics/hourly/co2").get_json()
+        self.assertEqual(result[0]["samples"], 2)
+        self.assertEqual(result[0]["mean"], 850)
+
 
 if __name__ == "__main__":
     unittest.main()
