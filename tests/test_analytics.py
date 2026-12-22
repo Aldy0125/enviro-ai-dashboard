@@ -55,3 +55,6 @@ class AnalyticsTests(unittest.TestCase):
 
     def test_rolling(self):
         self.assertEqual(a.rolling(self.frame,"temperature",2), [None, 21, 23, None])
+
+    def test_jumps(self):
+        self.assertEqual(a.jumps(self.frame,"humidity",1)[0]["change"], -2)

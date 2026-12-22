@@ -105,3 +105,11 @@ def rolling(frame, channel, width=6):
         means = values(group, channel).rolling(width).mean()
         output.extend(None if pd.isna(v) else round(float(v), 4) for v in means)
     return output
+
+
+def jumps(frame, channel, count=5):
+    delta = values(frame, channel).diff()
+    eligible = times(frame).diff().dt.total_seconds().eq(600)
+    indices = delta[eligible].abs().nlargest(count).index
+    return [{"timestamp": frame.iloc[i]["timestamp"], "change": round(float(delta[i]), 4)}
+            for i in indices]
