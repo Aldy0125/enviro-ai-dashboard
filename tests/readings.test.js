@@ -73,3 +73,8 @@ test("constant readings separated by a gap do not form a single run", () => {
     assert.equal(readings.longest(same, "temperature"), 3);
     assert.equal(readings.longest([same[0],same[2]], "temperature"), 1);
 });
+
+test("flagged runs use the selected chronology", () => {
+    assert.equal(readings.episodes(rows)[0].first, rows[1].timestamp);
+    assert.deepEqual(readings.episodes(rows.slice(2)), []);
+});

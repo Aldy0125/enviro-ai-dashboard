@@ -115,5 +115,11 @@ function longest(rows, key) {
     return best;
 }
 
-const readings = { longest, plot, daily, moving, runs, quantile, summarize, selectReadings, metrics, csv };
+function episodes(rows) {
+    return runs(rows.filter(row => row.anomaly_label === "Anomaly")).map(group => ({
+        first: group[0].timestamp, last: group.at(-1).timestamp, count: group.length
+    }));
+}
+
+const readings = { episodes, longest, plot, daily, moving, runs, quantile, summarize, selectReadings, metrics, csv };
 if (typeof module !== "undefined") module.exports = readings;
