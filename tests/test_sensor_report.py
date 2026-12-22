@@ -49,3 +49,8 @@ class ReportTests(unittest.TestCase):
     def test_events(self):
         report = r.build(self.frame)
         self.assertEqual(sum(event["samples"] for event in report["episodes"]), report["flagged"])
+
+    def test_correlations(self):
+        result = r.build(self.frame, ["temperature", "humidity"])
+        self.assertEqual(len(result["relationships"]), 1)
+        self.assertEqual(r.build(self.frame, ["noise"])["relationships"], [])

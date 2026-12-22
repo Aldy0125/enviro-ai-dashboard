@@ -69,4 +69,6 @@ def build(frame, channels=None):
     result["episodes"] = analytics.episodes(frame)
     result["agreement"] = analytics.agreement(frame)
     result["flagged"] = int(frame.anomaly_label.eq("Anomaly").sum())
+    result["relationships"] = [item for item in analytics.strongest(frame)
+                               if item["a"] in keys and item["b"] in keys][:5]
     return result
