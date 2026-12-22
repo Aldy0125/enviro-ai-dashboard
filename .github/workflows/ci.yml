@@ -43,6 +43,11 @@ jobs:
         run: |
           python -m ai_model.evaluate --rows 400 --seeds 7 42 --trees 30 --paired --strength 0.25
           git diff --exit-code -- dataset/*.csv ai_model/*.csv ai_model/*.pkl
+      - name: Verify offline report formats
+        run: |
+          python -m scripts.sensor_report --channels pm25 co2 --min-density 100
+          python -m scripts.sensor_report --format daily --output "$RUNNER_TEMP/daily.csv"
+          python -m scripts.sensor_report --format quality --input "$RUNNER_TEMP/campus/anomaly_result.csv"
       - name: Check frontend JavaScript syntax
         run: |
           node --check frontend/script.js
