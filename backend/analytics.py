@@ -74,3 +74,11 @@ def profile(frame, channel):
             "mean": None if data.empty else round(float(data.mean()), 4),
             "per_hour": slope(frame, channel), "change": change(data),
             **percentiles(data), **dispersion(data), **extremes(frame, channel)}
+
+
+def gaps(frame):
+    seconds = times(frame).diff().dt.total_seconds()
+    return [{"after": frame.iloc[i-1]["timestamp"], "before": frame.iloc[i]["timestamp"],
+             "seconds": int(seconds.iloc[i]),
+             "skipped_slots": int(seconds.iloc[i] / 600) - 1 if seconds.iloc[i] % 600 == 0 else None}
+            for i in range(1, len(seconds)) if seconds.iloc[i] != 600]

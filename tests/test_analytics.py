@@ -43,3 +43,6 @@ class AnalyticsTests(unittest.TestCase):
 
     def test_profile(self):
         self.assertEqual(a.profile(self.frame,"temperature")["mean"], 24)
+
+    def test_gaps(self):
+        self.assertEqual(a.gaps(self.frame)[0]["skipped_slots"], 1)
