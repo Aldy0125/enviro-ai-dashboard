@@ -37,3 +37,9 @@ test("summary retains peak time and handles empty selections", () => {
     assert.equal(readings.summarize([], "temperature"), null);
     assert.throws(() => readings.summarize(rows, "missing"), TypeError);
 });
+
+test("median and upper percentile interpolation leave source order intact", () => {
+    assert.equal(readings.quantile(rows, "temperature", .5), 30);
+    assert.equal(readings.quantile(rows, "temperature", .95), 33.6);
+    assert.equal(rows[1].temperature, 34);
+});

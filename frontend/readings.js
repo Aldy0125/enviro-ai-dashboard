@@ -41,5 +41,14 @@ function summarize(rows, key) {
     return { low: low[key], high: high[key], peak: high.timestamp, mean: total / rows.length };
 }
 
-const readings = { summarize, selectReadings, metrics, csv };
+function quantile(rows, key, probability) {
+    if (!(probability >= 0 && probability <= 1)) throw new RangeError("Invalid probability");
+    if (!rows.length) return null;
+    const array = rows.map(row => row[key]).sort((a, b) => a - b);
+    const offset = (array.length - 1) * probability;
+    const left = Math.floor(offset);
+    return array[left] + (array[Math.ceil(offset)] - array[left]) * (offset - left);
+}
+
+const readings = { quantile, summarize, selectReadings, metrics, csv };
 if (typeof module !== "undefined") module.exports = readings;
