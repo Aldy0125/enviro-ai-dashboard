@@ -157,3 +157,10 @@ def correlations(frame):
     matrix = frame[list(UNITS)].astype(float).corr(min_periods=3)
     return {x: {y: None if pd.isna(matrix.at[x, y]) else round(float(matrix.at[x, y]), 5)
                 for y in UNITS} for x in UNITS}
+
+
+def strongest(frame):
+    matrix = correlations(frame)
+    rows = [{"a": x, "b": y, "r": value} for x, row in matrix.items()
+            for y, value in row.items() if x < y and value is not None]
+    return sorted(rows, key=lambda row: -abs(row["r"]))

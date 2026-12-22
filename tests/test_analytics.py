@@ -73,3 +73,6 @@ class AnalyticsTests(unittest.TestCase):
 
     def test_correlations(self):
         self.assertEqual(a.correlations(self.frame)["temperature"]["humidity"], -1)
+
+    def test_strongest(self):
+        self.assertEqual(a.strongest(self.frame)[0]["r"], -1)
