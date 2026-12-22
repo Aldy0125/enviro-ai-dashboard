@@ -283,6 +283,13 @@ class FlaskDashboardApiTests(unittest.TestCase):
         self.assertEqual(result, [])
         self.assertIsInstance(default_app.test_client().get(path).get_json(), list)
 
+    def test_analysis_histogram(self):
+        path = "/api/analytics/histogram/temperature"
+        result = self.client.get(path).get_json()
+        self.assertEqual(sum(row["count"] for row in result), 2)
+        for query in ("bins=0", "bins=2&bins=3", "bins=41", "bins=2.5"):
+            self.assertEqual(self.client.get(path+"?"+query).status_code, 400)
+
 
 if __name__ == "__main__":
     unittest.main()

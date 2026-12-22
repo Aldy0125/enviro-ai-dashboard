@@ -218,6 +218,12 @@ def create_app(test_config: dict | None = None) -> Flask:
     def invalid_filter(error):
         return jsonify(error="invalid_filter", message=str(error)), 400
 
+    def integer_option(key, default):
+        text = request.args.get(key, str(default))
+        if not text.isascii() or not text.isdigit() or len(text) > 5:
+            raise InvalidFilter(f"invalid {key}")
+        return int(text)
+
     @app.get("/api/analytics/<view>/<channel>")
     def channel_analysis(view, channel):
         if channel not in analytics.UNITS:
@@ -237,6 +243,8 @@ def create_app(test_config: dict | None = None) -> Flask:
                 return jsonify(analytics.contrast(selected(), channel))
             if view == "outliers":
                 return jsonify(analytics.robust_outliers(selected(), channel))
+            if view == "histogram":
+                return jsonify(analytics.histogram(selected({"bins"}), channel, integer_option("bins", 10)))
         except (ValueError, OverflowError) as exc:
             raise InvalidFilter(str(exc)) from exc
         raise InvalidFilter("unsupported analysis")
