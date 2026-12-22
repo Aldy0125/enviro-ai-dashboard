@@ -320,6 +320,15 @@ class FlaskDashboardApiTests(unittest.TestCase):
         self.assertEqual(result["density_pct"], 100)
         self.assertIsNone(self.client.get(path+"?start=2030-01-01").get_json()["density_pct"])
 
+    def test_analysis_gaps(self):
+        path = "/api/analytics/gaps"
+        result = self.client.get(path).get_json()
+        self.assertEqual(result, [])
+        frame = pd.read_csv(self.anomaly_path)
+        frame.loc[1, "timestamp"] = "2026-01-01 01:00:00"
+        frame.to_csv(self.anomaly_path, index=False)
+        self.assertEqual(self.client.get(path).get_json()[0]["skipped_slots"], 5)
+
 
 if __name__ == "__main__":
     unittest.main()

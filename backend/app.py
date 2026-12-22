@@ -267,6 +267,11 @@ def create_app(test_config: dict | None = None) -> Flask:
         frame = selected()
         return jsonify(analytics.density(frame))
 
+    @app.get("/api/analytics/gaps")
+    def gaps_analysis():
+        frame = selected()
+        return jsonify(analytics.gaps(frame))
+
     @app.get("/api/daily")
     def daily():
         frame = selected()
