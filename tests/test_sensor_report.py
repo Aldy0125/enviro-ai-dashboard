@@ -115,3 +115,9 @@ class ReportTests(unittest.TestCase):
                      ("--start", "2026-01-03", "--end", "2026-01-01"), ("--min-density", "nan")]:
             with self.subTest(args=args):
                 self.assertEqual(self.cli(*args)[0], 2)
+
+    def test_one(self):
+        report = r.build(self.frame.iloc[:1])
+        self.assertEqual(report["relationships"], [])
+        self.assertIsNone(report["profiles"][0]["per_hour"])
+        json.dumps(report, allow_nan=False)
