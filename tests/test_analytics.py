@@ -133,3 +133,30 @@ class AnalyticsTests(unittest.TestCase):
                               "2026-01-01 01:10:00", "2026-01-01 01:20:00"]
         self.assertEqual(a.rolling(frame, "temperature", 3), [None, None, None, 25.3333])
         self.assertEqual(a.rolling(frame, "temperature", 12), [None] * 4)
+
+    def test_browser_parity(self):
+        import shutil
+        import subprocess
+        from pathlib import Path
+
+        if not shutil.which("node"):
+            self.skipTest("Node is required for frontend parity")
+        script = """
+            const r = require('./frontend/readings.js');
+            const rows = JSON.parse(require('node:fs').readFileSync(0, 'utf8'));
+            const series = r.moving(rows, 'temperature', 2);
+            console.log(JSON.stringify({
+                p95: r.quantile(rows, 'temperature', 0.95),
+                days: r.daily(rows, 'temperature').map(d => d.mean),
+                moving: series.map(d => d.temperature),
+                events: r.episodes(rows).map(e => e.count)
+            }));
+        """
+        result = subprocess.run(["node", "-e", script], input=self.frame.to_json(orient="records"),
+                                cwd=Path(__file__).resolve().parents[1], text=True,
+                                capture_output=True, check=True, timeout=15)
+        actual = json.loads(result.stdout)
+        self.assertAlmostEqual(actual["p95"], a.profile(self.frame, "temperature")["p95"])
+        self.assertEqual(actual["days"], [d["mean"] for d in a.buckets(self.frame,"temperature")])
+        self.assertEqual(actual["moving"], [v for v in a.rolling(self.frame,"temperature",2) if v is not None])
+        self.assertEqual(actual["events"], [event["samples"] for event in a.episodes(self.frame)])
