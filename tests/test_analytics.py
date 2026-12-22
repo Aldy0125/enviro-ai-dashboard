@@ -76,3 +76,6 @@ class AnalyticsTests(unittest.TestCase):
 
     def test_strongest(self):
         self.assertEqual(a.strongest(self.frame)[0]["r"], -1)
+
+    def test_buckets(self):
+        self.assertEqual(a.buckets(self.frame,"temperature")[1]["mean"], 27)

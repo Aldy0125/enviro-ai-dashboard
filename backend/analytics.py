@@ -164,3 +164,14 @@ def strongest(frame):
     rows = [{"a": x, "b": y, "r": value} for x, row in matrix.items()
             for y, value in row.items() if x < y and value is not None]
     return sorted(rows, key=lambda row: -abs(row["r"]))
+
+
+def buckets(frame, channel, period="day"):
+    if period not in ("hour", "day"):
+        raise ValueError("invalid aggregation period")
+    key = frame["timestamp"].str.slice(0, 13 if period == "hour" else 10)
+    data = values(frame, channel)
+    groups = data.groupby(key.to_numpy())
+    return [{"period": stamp, "samples": len(group), "low": float(group.min()),
+             "high": float(group.max()), "mean": round(float(group.mean()), 4)}
+            for stamp, group in groups]
