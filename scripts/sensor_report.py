@@ -30,4 +30,8 @@ def validate(frame):
     analytics.times(frame)
     for key in analytics.UNITS:
         frame[key] = analytics.values(frame, key).to_numpy()
+    if not frame["anomaly_label"].isin(["Normal", "Anomaly"]).all():
+        raise ValueError("unsupported anomaly label")
+    if not frame["environment_condition"].isin(["Normal", "Warning", "Unsafe"]).all():
+        raise ValueError("unsupported environment condition")
     return frame

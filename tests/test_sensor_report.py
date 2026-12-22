@@ -23,3 +23,8 @@ class ReportTests(unittest.TestCase):
         self.frame.drop(columns="temperature").to_csv(self.path, index=False)
         with self.assertRaises(ValueError):
             r.load(self.path)
+
+    def test_bad_labels(self):
+        self.frame.loc[0, "anomaly_label"] = "Unknown"
+        with self.assertRaisesRegex(ValueError, "label"):
+            r.validate(self.frame)
