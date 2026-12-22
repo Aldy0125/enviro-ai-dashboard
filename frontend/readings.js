@@ -29,5 +29,17 @@ function csv(rows) {
     return [columns.join(","), ...rows.map(row => columns.map(key => quote(row[key])).join(","))].join("\r\n");
 }
 
-const readings = { selectReadings, metrics, csv };
+function summarize(rows, key) {
+    if (!rows.length) return null;
+    let low = rows[0], high = rows[0], total = 0;
+    for (const row of rows) {
+        if (!Number.isFinite(row[key])) throw new TypeError("Expected a finite sensor value");
+        if (row[key] < low[key]) low = row;
+        if (row[key] > high[key]) high = row;
+        total += row[key];
+    }
+    return { low: low[key], high: high[key], peak: high.timestamp, mean: total / rows.length };
+}
+
+const readings = { summarize, selectReadings, metrics, csv };
 if (typeof module !== "undefined") module.exports = readings;

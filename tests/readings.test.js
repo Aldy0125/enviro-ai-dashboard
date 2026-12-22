@@ -31,3 +31,9 @@ test("CSV quotes cells, preserves negative numbers and neutralizes formulas", ()
     assert.ok(text.includes("\"' =1+1\""));
     assert.equal(text.split("\r\n").length, 2);
 });
+
+test("summary retains peak time and handles empty selections", () => {
+    assert.equal(readings.summarize(rows, "temperature").peak, rows[1].timestamp);
+    assert.equal(readings.summarize([], "temperature"), null);
+    assert.throws(() => readings.summarize(rows, "missing"), TypeError);
+});
