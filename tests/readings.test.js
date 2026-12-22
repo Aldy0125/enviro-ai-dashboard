@@ -54,3 +54,10 @@ test("trailing averages restart after a gap", () => {
     assert.deepEqual(readings.moving(rows, "temperature", 2).map(r => r.temperature), [31, 32]);
     assert.deepEqual(readings.moving([rows[0],rows[2]], "temperature", 2), []);
 });
+
+test("day buckets retain flag counts and actual sample sizes", () => {
+    const days = readings.daily(rows, "temperature");
+    assert.equal(days[1].count, 2);
+    assert.equal(days[1].mean, 32);
+    assert.equal(days[1].flags, 1);
+});

@@ -77,5 +77,18 @@ function moving(rows, key, width) {
     return output;
 }
 
-const readings = { moving, runs, quantile, summarize, selectReadings, metrics, csv };
+function daily(rows, key) {
+    const groups = new Map();
+    for (const row of rows) {
+        const day = row.timestamp.slice(0, 10);
+        if (!groups.has(day)) groups.set(day, []);
+        groups.get(day).push(row);
+    }
+    return Array.from(groups, ([day, group]) => ({
+        day, count: group.length, ...summarize(group, key),
+        flags: group.filter(row => row.anomaly_label === "Anomaly").length
+    }));
+}
+
+const readings = { daily, moving, runs, quantile, summarize, selectReadings, metrics, csv };
 if (typeof module !== "undefined") module.exports = readings;
