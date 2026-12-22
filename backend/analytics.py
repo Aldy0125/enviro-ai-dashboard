@@ -175,3 +175,11 @@ def buckets(frame, channel, period="day"):
     return [{"period": stamp, "samples": len(group), "low": float(group.min()),
              "high": float(group.max()), "mean": round(float(group.mean()), 4)}
             for stamp, group in groups]
+
+
+def diurnal(frame, channel):
+    hours = times(frame).dt.hour.to_numpy()
+    data = values(frame, channel)
+    groups = data.groupby(hours)
+    return [{"hour": int(hour), "samples": len(group), "median": float(group.median())}
+            for hour, group in groups]
