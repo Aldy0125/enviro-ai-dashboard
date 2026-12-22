@@ -137,6 +137,11 @@ function renderTrends(rows) {
         pair.append(dt, dd);
         summary.append(pair);
     }
+    const flagged = readings.episodes(rows);
+    const recent = flagged.at(-1);
+    document.getElementById("trendEpisodes").textContent = recent
+        ? flagged.length + " flagged runs · Most recent " + recent.first + " to " + recent.last
+        : "No flagged runs in the selection.";
     const breaks = readings.runs(rows).length - 1;
     const longest = readings.longest(rows, key);
     document.getElementById("trendQuality").textContent =
