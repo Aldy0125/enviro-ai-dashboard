@@ -104,11 +104,18 @@ function drawTrend(rows, key) {
     }
 }
 
+const smoothing = document.getElementById("smoothing");
+smoothing.addEventListener("change", () => renderTrends(getLimitedData()));
+
 function renderTrends(rows) {
     document.getElementById("trends").hidden = !rows.length;
     if (!rows.length) return;
     const key = sensor.value;
-    drawTrend(rows, key);
+    const width = Number(smoothing.value);
+    const points = width === 1 ? rows : readings.moving(rows, key, width);
+    document.getElementById("trendPlot").hidden = !points.length;
+    document.getElementById("trendEmpty").hidden = Boolean(points.length);
+    if (points.length) drawTrend(points, key);
     const stats = readings.summarize(rows, key);
     const summary = document.getElementById("trendStats");
     summary.replaceChildren();

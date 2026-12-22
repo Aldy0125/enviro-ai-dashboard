@@ -329,3 +329,6 @@ button:disabled { cursor: not-allowed; }
 }
 
 #trendPlot { display: block; width: 100%; margin-bottom: 14px; background: #f8fafc; border-radius: 10px; }
+
+.trend-options { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
+#trendEmpty { color: #92400e; margin: 12px 0; }
