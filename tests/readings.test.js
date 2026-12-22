@@ -49,3 +49,8 @@ test("continuity spans midnight but splits across missing samples", () => {
     assert.equal(readings.runs([rows[0], rows[2]]).length, 2);
     assert.deepEqual(readings.runs([]), []);
 });
+
+test("trailing averages restart after a gap", () => {
+    assert.deepEqual(readings.moving(rows, "temperature", 2).map(r => r.temperature), [31, 32]);
+    assert.deepEqual(readings.moving([rows[0],rows[2]], "temperature", 2), []);
+});

@@ -63,5 +63,19 @@ function runs(rows) {
     return groups;
 }
 
-const readings = { runs, quantile, summarize, selectReadings, metrics, csv };
+function moving(rows, key, width) {
+    if (!Number.isInteger(width) || width < 1) throw new RangeError("Invalid width");
+    const output = [];
+    for (const group of runs(rows)) {
+        let total = 0;
+        group.forEach((row, i) => {
+            total += row[key];
+            if (i >= width) total -= group[i - width][key];
+            if (i >= width - 1) output.push({ timestamp: row.timestamp, [key]: total / width });
+        });
+    }
+    return output;
+}
+
+const readings = { moving, runs, quantile, summarize, selectReadings, metrics, csv };
 if (typeof module !== "undefined") module.exports = readings;
