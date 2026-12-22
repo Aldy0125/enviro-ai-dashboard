@@ -290,6 +290,12 @@ class FlaskDashboardApiTests(unittest.TestCase):
         for query in ("bins=0", "bins=2&bins=3", "bins=41", "bins=2.5"):
             self.assertEqual(self.client.get(path+"?"+query).status_code, 400)
 
+    def test_analysis_flatlines(self):
+        path = "/api/analytics/flatlines/temperature"
+        result = self.client.get(path).get_json()
+        self.assertEqual(result, [])
+        self.assertEqual(self.client.get(path+"?minimum=1").status_code, 400)
+
 
 if __name__ == "__main__":
     unittest.main()
