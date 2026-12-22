@@ -67,3 +67,9 @@ test("plot uses stable midpoints for constant and singleton selections", () => {
     assert.deepEqual([single.x, single.y], [360, 80]);
     assert.equal(readings.plot(rows, "temperature")[0][1].x, 360);
 });
+
+test("constant readings separated by a gap do not form a single run", () => {
+    const same = rows.map(r => ({ ...r, temperature: 0 }));
+    assert.equal(readings.longest(same, "temperature"), 3);
+    assert.equal(readings.longest([same[0],same[2]], "temperature"), 1);
+});

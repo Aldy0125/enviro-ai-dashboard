@@ -103,5 +103,17 @@ function plot(rows, key) {
     })));
 }
 
-const readings = { plot, daily, moving, runs, quantile, summarize, selectReadings, metrics, csv };
+function longest(rows, key) {
+    let best = 0;
+    for (const group of runs(rows)) {
+        let length = 0;
+        group.forEach((row, i) => {
+            length = i && row[key] === group[i - 1][key] ? length + 1 : 1;
+            best = Math.max(best, length);
+        });
+    }
+    return best;
+}
+
+const readings = { longest, plot, daily, moving, runs, quantile, summarize, selectReadings, metrics, csv };
 if (typeof module !== "undefined") module.exports = readings;
