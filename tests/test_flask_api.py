@@ -307,6 +307,13 @@ class FlaskDashboardApiTests(unittest.TestCase):
         result = self.client.get(path).get_json()
         self.assertEqual([r["mean"] for r in result], [None, 34])
 
+    def test_analysis_exceedance(self):
+        path = "/api/analytics/exceedance/temperature?threshold=28"
+        result = self.client.get(path).get_json()
+        self.assertEqual(result["above"], 1)
+        for query in ("", "?threshold=inf", "?threshold=nan"):
+            self.assertEqual(self.client.get(path.split("?")[0]+query).status_code, 400)
+
 
 if __name__ == "__main__":
     unittest.main()

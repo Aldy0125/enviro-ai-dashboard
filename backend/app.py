@@ -253,6 +253,11 @@ def create_app(test_config: dict | None = None) -> Flask:
                 frame = selected({"width"})
                 means = analytics.rolling(frame, channel, integer_option("width", 6))
                 return jsonify([{"timestamp": stamp, "mean": value} for stamp, value in zip(frame["timestamp"], means)])
+            if view == "exceedance":
+                raw = request.args.get("threshold")
+                if not raw or len(raw) > 32:
+                    raise InvalidFilter("provide a numeric threshold")
+                return jsonify(analytics.exceedance(selected({"threshold"}), channel, float(raw)))
         except (ValueError, OverflowError) as exc:
             raise InvalidFilter(str(exc)) from exc
         raise InvalidFilter("unsupported analysis")
