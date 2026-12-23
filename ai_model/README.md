@@ -1,93 +1,62 @@
-# Environmental anomaly detection
+# Deteksi anomali pada data lingkungan
 
-The model uses scikit-learn Isolation Forest to label unusual environmental sensor records.
+Isolation Forest dari scikit-learn menandai pembacaan yang berbeda dari pola umum dalam data. Model membaca suhu (°C), kelembapan relatif (%), konsentrasi PM2.5 dan CO₂ (ppm untuk CO₂), intensitas cahaya, serta kebisingan (dB).
 
-## Training
+## Melatih model
 
-Run from the repository root:
+Jalankan dari folder utama repositori.
 
 ```sh
 python ai_model/train_anomaly_model.py
 ```
 
-Optional parameters:
+Contoh pengaturan tambahan
 
 ```sh
 python ai_model/train_anomaly_model.py --contamination 0.05 --seed 42 --estimators 100
 ```
 
-The script reads `dataset/clean_data.csv` and writes:
-- `ai_model/anomaly_result.csv`: the input records plus model score and label.
-- `ai_model/isolation_forest_model.pkl`: the fitted model artifact.
+Program membaca `dataset/clean_data.csv`, menambahkan hasil prediksi ke `ai_model/anomaly_result.csv`, dan menyimpan model terlatih di `ai_model/isolation_forest_model.pkl`. Lokasi berkas mengikuti letak skrip.
 
-All paths are resolved relative to the script, not the current working directory.
-
-## Features
-
-The model uses six numeric features:
-
-| Feature | Unit / interpretation |
+| Parameter | Fungsi |
 |---|---|
-| temperature | Degrees Celsius |
-| humidity | Relative humidity percentage |
-| pm25 | PM2.5 concentration |
-| co2 | CO2 concentration in ppm |
-| light | Light intensity |
-| noise | Noise level in dB |
+| `contamination=0.05` | Perkiraan proporsi pencilan sebesar 5%. Nilainya harus lebih dari 0 dan paling tinggi 0,5. |
+| `random_state=42` | Menetapkan nilai awal pengacakan agar percobaan dapat diulang dengan data dan versi pustaka yang sama. |
+| `n_estimators=100` | Jumlah pohon dalam model. |
 
-## Parameters
-
-- `contamination=0.05`: expected proportion of outliers; configurable in the range greater than 0 and at most 0.5.
-- `random_state=42`: makes training reproducible for the same data and scikit-learn version.
-- `n_estimators=100`: number of Isolation Forest trees.
-
-The model stores the raw Isolation Forest prediction in `anomaly_score` (`1` for normal and `-1` for anomaly) and maps it to `anomaly_label` (`Normal` or `Anomaly`).
-
-## Validation
+## Memeriksa dan membaca hasil
 
 ```sh
 python -m unittest tests.test_anomaly_model -v
 python scripts/validate_datasets.py
 ```
 
-The training function rejects missing features, non-numeric or non-finite values, invalid contamination settings, and datasets with fewer than two rows.
+Pelatihan menolak data dengan kurang dari dua baris, kolom wajib yang hilang, angka tidak valid, atau proporsi pencilan di luar batas. Setelah melatih ulang, jalankan `python scripts/validate_datasets.py` untuk memeriksa kesesuaian data dan hasil prediksi.
 
-## Interpretation and limitations
+- `anomaly_score` bernilai `1` untuk `Normal` dan `-1` untuk `Anomaly`. Nama kategorinya disimpan di `anomaly_label`.
+- `decision_margin` menyimpan hasil `decision_function`. Nilai negatif menandakan anomali. Besarnya bergantung pada model. CSV lama tetap bisa dibaca tanpa kolom ini.
+- Penanda di dasbor menggunakan suhu sebagai posisi vertikal. Karena model membaca enam variabel, posisi penanda tidak menjelaskan variabel penyebab prediksi.
 
-Isolation Forest identifies records that differ from the distribution of the supplied dataset. It does not diagnose pollution exposure, determine regulatory compliance, or prove that a sensor is faulty. The committed dataset is synthetic and contains intentionally injected anomalies; results must not be presented as real-world environmental measurements.
-
-## Interpreting retrained results
-
-New training runs save decision_margin alongside the existing anomaly_score and anomaly_label columns. The historical CSV can still be read without a margin.
-
-- anomaly_score stores the classifier decision, either -1 or 1.
-- decision_margin is the signed output of decision_function. A negative value indicates an anomaly. Its magnitude depends on the fitted model.
-- The model sees six sensor features. The dashboard uses temperature as the vertical coordinate for markers. It cannot infer which feature caused a prediction.
-
-After retraining, run python scripts/validate_datasets.py from the repository root. It compares labels, margins and input fields before a new CSV is used in the dashboard.
-
-## Chronological evaluation
-
-From the repository root, run the evaluator on repeated synthetic histories.
+## Menguji data yang belum dilihat model
 
     python -m ai_model.evaluate --seeds 7 42 123
     python -m ai_model.evaluate --seeds 7 42 123 --paired --strength 0.25 --json
 
-The default split fits the first 750 of 1,000 samples and scores the remaining 250. The generator stores the injected event mask separately. Training uses only the six numeric sensor channels. The Poor status baseline runs on the same holdout. Evaluation leaves the committed CSV and pickle artifacts untouched.
+Dari 1.000 sampel berurutan, 750 pertama digunakan untuk pelatihan dan 250 berikutnya untuk pengujian. Penanda gangguan buatan disimpan terpisah. Aturan status `Poor` diuji pada bagian data yang sama sebagai pembanding. Proses ini tidak mengubah CSV maupun model tersimpan.
 
-A paired run uses identical random seeds for full and weaker injections. Each scale has its own fitted model. Changes are scaled minus full and use only pairs with defined metrics. Choose the signal strength before evaluating. Tuning on this holdout would make it unsuitable for a final performance estimate.
+Pada uji berpasangan, gangguan kuat dan lemah memakai nilai awal pengacakan yang sama. Setiap tingkat gangguan memiliki model sendiri. Selisih dihitung dari hasil gangguan yang disesuaikan dikurangi hasil gangguan penuh, hanya untuk pasangan dengan nilai yang tersedia. Tentukan kekuatan gangguan sebelum pengujian agar data uji tetap independen.
 
-### Reading the output
-
-| Metric | Interpretation |
+| Ukuran | Pertanyaan yang dijawab |
 |---|---|
-| Precision | Fraction of flags on injected samples |
-| Recall | Fraction of injected samples flagged |
-| False alarm rate | Fraction of non-injected samples flagged |
-| Event recall | Fraction of contiguous injection runs with at least one detection |
-| Mean delay | Samples from event onset to first detection, among detected events |
-| ROC AUC and average precision | Ranking quality using the negative decision margin |
+| Presisi | Dari semua sampel yang ditandai, berapa bagian yang benar-benar diberi gangguan? |
+| Sensitivitas (*recall*) | Dari semua sampel yang diberi gangguan, berapa bagian yang terdeteksi? |
+| Alarm palsu | Berapa bagian sampel tanpa gangguan yang ikut ditandai? |
+| Deteksi per kejadian | Berapa bagian rangkaian gangguan berurutan yang terdeteksi setidaknya sekali? |
+| Rata-rata keterlambatan | Berapa sampel dari awal kejadian hingga deteksi pertama untuk kejadian yang terdeteksi? |
+| ROC AUC dan presisi rata-rata | Seberapa baik model mengurutkan sampel berdasarkan kebalikan tanda margin keputusan? |
 
-A zero denominator gives null in JSON and n/a in the text summary. Each aggregate includes the number of valid runs. Standard deviation uses the population convention across those runs. The mistakes list highlights up to five errors with the largest absolute margins. An event at the boundary is counted from its first held-out sample.
+Jika pembagi nol, hasil berupa `null` di JSON atau `n/a` di ringkasan. Simpangan baku populasi dihitung dari percobaan yang valid. Laporan mencantumkan jumlah percobaan tersebut dan hingga lima kesalahan dengan nilai mutlak margin terbesar. Kejadian yang melintasi batas pengujian dihitung mulai dari sampel uji pertamanya.
 
-Full-strength simulations deliberately shift several channels together and can be easy to detect. Perfect scores on this data do not establish performance on deployed sensors. Use paired trials to see how results change as injected values approach background variation.
+## Batas interpretasi
+
+Beberapa sensor sengaja digeser bersamaan sehingga gangguannya mudah terdeteksi. Skor sempurna pada data sintetis belum membuktikan kinerja di lapangan. Hasil ini tidak dapat memastikan kerusakan sensor, paparan polusi, atau kepatuhan terhadap standar lingkungan.
