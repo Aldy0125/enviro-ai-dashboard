@@ -124,3 +124,8 @@ seed,channels,percent,samples,baseline,flagged,new_flags,cleared,mean_margin_cha
 123,humidity+co2,-100,236,0,163,163,0,-0.137321
 2026,humidity+co2,-100,236,1,73,72,0,-0.128784
 17,humidity+co2,-100,232,0,108,108,0,-0.12421
+7,humidity+co2,-50,241,0,1,1,0,-0.056013
+42,humidity+co2,-50,237,0,7,7,0,-0.061386
+123,humidity+co2,-50,236,0,11,11,0,-0.059139
+2026,humidity+co2,-50,236,1,9,8,0,-0.060729
+17,humidity+co2,-50,232,0,6,6,0,-0.055574
