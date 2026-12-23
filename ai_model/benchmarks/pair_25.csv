@@ -44,3 +44,8 @@ temperature+25 noise-25,42,237,0,1,1,0,-0.026864
 temperature+25 noise-25,123,236,0,2,2,0,-0.015931
 temperature+25 noise-25,2026,236,1,1,1,1,-0.014102
 temperature+25 noise-25,17,232,0,5,5,0,-0.021152
+temperature-25 noise+25,7,241,0,0,0,0,-0.014477
+temperature-25 noise+25,42,237,0,0,0,0,-0.01109
+temperature-25 noise+25,123,236,0,2,2,0,-0.016576
+temperature-25 noise+25,2026,236,1,1,0,0,-0.014737
+temperature-25 noise+25,17,232,0,0,0,0,-0.011708
