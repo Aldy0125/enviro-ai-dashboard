@@ -1,0 +1,6 @@
+seed,channels,percent,samples,baseline,flagged,new_flags,cleared,mean_margin_change
+7,temperature,-100,241,0,0,0,0,-0.063933
+42,temperature,-100,237,0,11,11,0,-0.0692
+123,temperature,-100,236,0,7,7,0,-0.059149
+2026,temperature,-100,236,1,12,11,0,-0.077984
+17,temperature,-100,232,0,15,15,0,-0.071409
