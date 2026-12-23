@@ -44,3 +44,8 @@ temperature+50 noise-50,42,237,0,30,30,0,-0.091438
 temperature+50 noise-50,123,236,0,15,15,0,-0.069126
 temperature+50 noise-50,2026,236,1,9,8,0,-0.066592
 temperature+50 noise-50,17,232,0,38,38,0,-0.093688
+temperature-50 noise+50,7,241,0,1,1,0,-0.073194
+temperature-50 noise+50,42,237,0,18,18,0,-0.072784
+temperature-50 noise+50,123,236,0,24,24,0,-0.07513
+temperature-50 noise+50,2026,236,1,7,6,0,-0.06547
+temperature-50 noise+50,17,232,0,18,18,0,-0.074153
