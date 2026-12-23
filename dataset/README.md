@@ -1,91 +1,66 @@
-# Environmental dataset
+# Data lingkungan sintetis
 
-This folder contains the raw synthetic sensor dataset and the preprocessing pipeline.
+Folder ini menyimpan data simulasi sebelum dan sesudah dibersihkan. Semua perintah dijalankan dari folder utama repositori.
 
-## Files
-
-- `generate_dataset.py`: creates a reproducible 1,000-row sensor dataset by default.
-- `raw_data.csv`: committed raw dataset.
-- `preprocess_data.py`: validates, cleans, and enriches raw sensor records.
-- `clean_data.csv`: committed preprocessed dataset.
-
-## Generate
-
-Run from the repository root:
+## Membuat data
 
 ```sh
 python dataset/generate_dataset.py
 ```
 
-Optional parameters:
+Contoh pengaturan tambahan
 
 ```sh
 python dataset/generate_dataset.py --rows 1000 --seed 42
 ```
 
-The default seed and dataset size preserve the original project configuration. The generator uses a local random-state instance rather than modifying NumPy's global random state. Output is always written next to the script, regardless of the current working directory.
+Secara bawaan, `generate_dataset.py` menghasilkan 1.000 baris di `raw_data.csv`. Pengacakan lokal menjaga agar percobaan dapat diulang tanpa mengubah keadaan acak global NumPy. Hasil disimpan di sebelah skrip.
 
-## Preprocess
+## Membersihkan data
 
 ```sh
 python dataset/preprocess_data.py
 ```
 
-The preprocessing function:
-1. Validates the required raw columns.
-2. Parses timestamps and rejects invalid values.
-3. Converts numeric sensor columns and fills missing numeric values with their column mean.
-4. Removes duplicate records.
-5. Derives date, hour, air-quality category, and environmental-condition category.
-6. Rounds numeric readings to two decimal places.
+Skrip `preprocess_data.py` memeriksa kolom wajib dan waktu pencatatan, mengubah pembacaan ke angka, mengisi nilai kosong dengan rata-rata kolom, lalu menghapus duplikat. Hasil di `clean_data.csv` mencakup tanggal, jam, kategori udara, dan kondisi lingkungan. Pembacaan dibulatkan menjadi dua angka desimal.
 
-## Categories
+### Aturan pengelompokan dalam simulasi
 
-Air quality uses PM2.5:
-- Good: at or below 35.
-- Moderate: above 35 and at or below 75.
-- Poor: above 75.
+- Kualitas udara berdasarkan PM2.5 bernilai `Good` hingga 35, `Moderate` di atas 35 sampai 75, dan `Poor` di atas 75.
+- Kondisi `Unsafe` berlaku jika PM2.5 melebihi 100, CO₂ melebihi 1.000, suhu melebihi 38, atau kebisingan melebihi 80.
+- Jika hanya ambang peringatan yang terlewati, kondisinya `Warning`. Jika tidak ada ambang terlewati, kondisinya `Normal`.
 
-Environmental condition uses PM2.5, CO2, temperature, and noise:
-- Unsafe: PM2.5 above 100, CO2 above 1000, temperature above 38, or noise above 80.
-- Warning: at least one moderate threshold is exceeded.
-- Normal: no warning/unsafe threshold is exceeded.
+Aturan ini digunakan untuk demonstrasi dengan gangguan buatan. Penilaian kondisi lingkungan sebenarnya memerlukan pengukuran lapangan yang terkalibrasi.
 
-## Validate artifacts
-
-From the repository root:
+## Memeriksa berkas
 
 ```sh
 python scripts/validate_datasets.py
 ```
 
-The validator checks schema, finite numeric values, timestamps, derived date/hour columns, category values, row-count consistency, and agreement between Isolation Forest score and label. It does not alter any CSV file.
+Pemeriksaan mencakup susunan kolom, angka, waktu, tanggal dan jam turunan, kategori, jumlah baris, serta kesesuaian prediksi dan label Isolation Forest. CSV tidak diubah.
 
-## Data limitations
+## Mengimpor data simulasi kampus
 
-The dataset is synthetic and includes deliberately injected anomalies. It is useful for demonstrating the pipeline and dashboard, but it is not a substitute for calibrated real-world sensor readings or environmental-health measurements.
-
-## Import a campus capture
-
-The version 1 [campus simulator](https://github.com/Aldy0125/enterprise-network-automation-monitoring/tree/main/netauto/iot) exports UTF-8 JSON Lines. The bundled fixture contains nine deliveries from lab-east with two duplicates and one missing sequence. The importer sorts seven unique samples and retains the time gap.
+[Simulator kampus](https://github.com/Aldy0125/enterprise-network-automation-monitoring/tree/main/netauto/iot) menghasilkan JSON Lines versi 1 dengan penyandian UTF-8. Contoh `lab-east` berisi sembilan pesan, dua di antaranya duplikat. Satu nomor urut hilang. Pengimpor mengurutkan tujuh sampel unik dan mempertahankan jeda waktunya.
 
     python -m dataset.telemetry tests/fixtures/campus.jsonl --inspect --expected 8
     python -m dataset.telemetry tests/fixtures/campus.jsonl --output imports/example --expected 8 --max-loss 12.5
 
-Each line must contain version, device, sequence, timestamp, temperature, humidity, pm25, co2, light and noise. Timestamps must use UTC with second precision and a trailing Z. The dashboard stores UTC as a calendar date and clock time. Intervals between consecutive sequence numbers are ten minutes.
+Setiap baris memuat `version`, `device`, `sequence`, `timestamp`, `temperature`, `humidity`, `pm25`, `co2`, `light`, dan `noise`. Waktu menggunakan UTC hingga detik dan diakhiri `Z`. Nomor berurutan berjarak sepuluh menit.
 
-For a fleet file, pass --device lab-east or another single device. With no --expected value, the highest received sequence determines the denominator. Include the original sample count to detect losses at the end. Loss limits apply to training. The inspection command only describes delivery.
+Pilih satu perangkat dengan `--device lab-east` jika berkas memuat banyak perangkat. Tanpa `--expected`, jumlah yang diharapkan mengikuti nomor tertinggi yang diterima. Masukkan jumlah aslinya untuk mendeteksi kehilangan di akhir. Batas kehilangan berlaku saat pelatihan. Opsi `--inspect` hanya melaporkan pengiriman.
 
-The reader caps input at 32 MiB, 65,536 messages, 4,096 bytes per line and 32 devices. Conflicting messages for one device and sequence are rejected. Identical repeats contribute to the duplicate count.
+Batas masukan adalah 32 MiB, 65.536 pesan, 4.096 bita per baris, dan 32 perangkat. Pesan identik dihitung sebagai duplikat. Isi berbeda untuk perangkat dan nomor yang sama ditolak.
 
-## Bundle lifecycle
+## Hasil impor
 
-An import creates a new directory containing raw_data.csv, clean_data.csv, anomaly_result.csv and delivery.json. The last file records the selected sensor, delivery counts, UTC and the number of flagged records. The exporter validates the CSV files before publication. Use a different directory for each run. The imports folder is ignored by Git.
+Gunakan folder baru setiap kali mengimpor. Program memeriksa `raw_data.csv`, `clean_data.csv`, dan `anomaly_result.csv` sebelum menyimpannya bersama `delivery.json` yang merangkum sensor, pengiriman, waktu UTC, dan jumlah anomali. Git mengabaikan folder `imports`.
 
-The model fits the imported data and annotates that same capture. Use these labels for exploration. To measure detection performance on future samples, use the [holdout evaluator](../ai_model/README.md). The seven-row fixture is a file-transfer test and is too small to establish model quality.
+Model dilatih dan dijalankan pada data impor yang sama. Tujuh baris contoh hanya menguji perpindahan data. Gunakan [panduan evaluasi](../ai_model/README.md) untuk mengukur kemampuan model pada data terpisah.
 
-To inspect a two-day simulation, generate lab-east.jsonl using the transfer example in the network repository, then run the following command from this repository with the capture path adjusted to its location.
+Untuk mencoba simulasi dua hari, buat `lab-east.jsonl` sesuai panduan di repositori jaringan dan sesuaikan lokasinya.
 
     python -m dataset.telemetry lab-east.jsonl --device lab-east --expected 288 --max-loss 0 --output imports/east
 
-The expected output includes 288 unique samples, no missing readings and no duplicates. Compare the elevated PM2.5 interval at samples 200–205 with the model flags.
+Hasil yang diharapkan adalah 288 sampel unik tanpa kehilangan atau duplikat. Bandingkan peningkatan PM2.5 pada sampel 200–205 dengan tanda anomali dari model.
