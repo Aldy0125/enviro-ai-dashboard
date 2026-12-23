@@ -294,3 +294,8 @@ seed,channels,percent,samples,baseline,flagged,new_flags,cleared,mean_margin_cha
 123,co2+light+noise,50,236,0,190,190,0,-0.143173
 2026,co2+light+noise,50,236,1,94,93,0,-0.130148
 17,co2+light+noise,50,232,0,217,217,0,-0.161169
+7,co2+light+noise,100,241,0,241,241,0,-0.257503
+42,co2+light+noise,100,237,0,237,237,0,-0.247953
+123,co2+light+noise,100,236,0,236,236,0,-0.214614
+2026,co2+light+noise,100,236,1,236,235,0,-0.252142
+17,co2+light+noise,100,232,0,232,232,0,-0.259737
