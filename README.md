@@ -269,6 +269,38 @@ With Chrome and the Python playwright package installed, run python scripts/brow
 
 GitHub Actions runs these checks for pushes to `main` and pull requests. No live BMKG request is made during tests.
 
+## Sensor sensitivity study
+
+Run `python -m ai_model.sensitivity --seed 42` for a fresh paired trial.
+Run `python -m ai_model.sensitivity --reference 2` to reproduce
+`ai_model/benchmarks/2_channels.csv` on standard output. Use 1 or 3 for
+the other tables. Reference versions were Python 3.13.13, NumPy 2.4.2,
+pandas 3.0.1 and scikit-learn 1.8.0. Model margins can vary by version.
+
+Each seed trains 100 trees on the first 750 generated readings at 5%
+contamination. The control group contains the remaining readings without
+generator-injected anomalies. Each trial moves selected values toward their
+lower (negative) or upper (positive) generator bounds by the given percentage.
+Singles and pairs use both half and full shifts in each direction. Triples
+use full downward and both upward shifts. These bounds define synthetic
+experiments only. They have no safety interpretation.
+
+The 144 cases share controls within each of five seeds. Baseline and flagged
+count negative decision margins before and after each shift. New flags and
+cleared flags count transitions in opposite directions. Mean margin change
+is the average shifted margin minus the original margin.
+
+| Channels moved to upper bound | Flagged / evaluated | Flag rate |
+| --- | ---: | ---: |
+| One | 1,421 / 7,092 | 20.0% |
+| Two | 16,503 / 17,730 | 93.1% |
+| Three | 23,640 / 23,640 | 100% |
+
+Totals pool repeated perturbations of the same readings. A single extreme
+sensor often goes unflagged in this setup. These rates measure model
+sensitivity under synthetic shifts and cannot estimate field accuracy.
+The study never loads or replaces the saved model.
+
 ## Current generated dataset summary
 
 The committed model result contains 1,000 records. The original project run reported approximately 950 normal records and 50 anomalies. Re-training can produce a different split if the dataset or model parameters change.

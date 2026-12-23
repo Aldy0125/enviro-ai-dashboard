@@ -43,3 +43,30 @@ class SensitivityTests(unittest.TestCase):
         for row in rows:
             self.assertEqual(row["flagged"], row["baseline"] + row["new_flags"] - row["cleared"])
             self.assertLessEqual(row["flagged"], row["samples"])
+
+    def test_reference_matrix(self):
+        import csv
+        from pathlib import Path
+
+        root = Path(study.__file__).parent / "benchmarks"
+        seen = set()
+        controls = {}
+        for size in (1, 2, 3):
+            with (root / f"{size}_channels.csv").open(encoding="utf-8", newline="") as stream:
+                for row in csv.DictReader(stream):
+                    channels = tuple(row["channels"].split("+"))
+                    self.assertEqual(len(channels), size)
+                    seed = int(row["seed"])
+                    key = (seed, channels, int(row["percent"]))
+                    self.assertNotIn(key, seen)
+                    seen.add(key)
+                    n, old, new, added, cleared = (
+                        int(row[k]) for k in ("samples", "baseline", "flagged", "new_flags", "cleared")
+                    )
+                    self.assertEqual(controls.setdefault(seed, (n, old)), (n, old))
+                    self.assertTrue(0 < n <= 250 and 0 <= old <= n)
+                    self.assertTrue(0 <= added <= n - old and 0 <= cleared <= old)
+                    self.assertEqual(new, old + added - cleared)
+                    self.assertTrue(study.np.isfinite(float(row["mean_margin_change"])))
+        expected = {(s, c, p) for s in study.SEEDS for c, p in study.scenarios()}
+        self.assertEqual(seen, expected)

@@ -6,6 +6,8 @@ import numpy as np
 from dataset.generate_dataset import generate_labeled_dataset
 from .train_anomaly_model import FEATURE_COLUMNS, train_anomaly_model
 
+SEEDS = (7, 42, 123, 2026, 17)
+
 # Native units. Bounds follow the generator's clipping policy.
 RANGES = {
     "temperature": (20, 45),
@@ -76,9 +78,17 @@ def main():
     import sys
 
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--seed", type=int, default=42)
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--seed", type=int, default=42)
+    group.add_argument("--reference", type=int, choices=(1, 2, 3))
     args = parser.parse_args()
-    rows = list(evaluate(seed=args.seed))
+    if args.reference:
+        rows = [dict(seed=seed, **row) for seed in SEEDS for row in evaluate(seed=seed)
+                if len(row["channels"].split("+")) == args.reference]
+        order = {("+".join(c), p): i for i, (c, p) in enumerate(scenarios())}
+        rows.sort(key=lambda row: order[row["channels"], row["percent"]])
+    else:
+        rows = list(evaluate(seed=args.seed))
     writer = csv.DictWriter(sys.stdout, fieldnames=list(rows[0]), lineterminator="\n")
     writer.writeheader()
     writer.writerows(rows)
