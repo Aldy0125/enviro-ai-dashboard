@@ -119,3 +119,8 @@ seed,channels,percent,samples,baseline,flagged,new_flags,cleared,mean_margin_cha
 123,temperature+co2+light,100,236,0,236,236,0,-0.22249
 2026,temperature+co2+light,100,236,1,236,235,0,-0.256511
 17,temperature+co2+light,100,232,0,232,232,0,-0.266186
+7,temperature+co2+noise,-100,241,0,40,40,0,-0.162456
+42,temperature+co2+noise,-100,237,0,152,152,0,-0.147537
+123,temperature+co2+noise,-100,236,0,236,236,0,-0.155617
+2026,temperature+co2+noise,-100,236,1,236,235,0,-0.169466
+17,temperature+co2+noise,-100,232,0,232,232,0,-0.189876
