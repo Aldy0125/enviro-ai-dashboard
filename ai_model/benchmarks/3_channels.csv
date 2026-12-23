@@ -34,3 +34,8 @@ seed,channels,percent,samples,baseline,flagged,new_flags,cleared,mean_margin_cha
 123,temperature+humidity+light,-100,236,0,236,236,0,-0.214707
 2026,temperature+humidity+light,-100,236,1,236,235,0,-0.208588
 17,temperature+humidity+light,-100,232,0,232,232,0,-0.202586
+7,temperature+humidity+light,50,241,0,1,1,0,-0.110525
+42,temperature+humidity+light,50,237,0,60,60,0,-0.116473
+123,temperature+humidity+light,50,236,0,83,83,0,-0.107077
+2026,temperature+humidity+light,50,236,1,19,18,0,-0.093669
+17,temperature+humidity+light,50,232,0,83,83,0,-0.112893
