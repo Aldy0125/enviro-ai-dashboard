@@ -9,3 +9,14 @@ class SensitivityTests(unittest.TestCase):
         self.assertEqual(len(set(cases)), 144)
         self.assertEqual(len(cases), 144)
         self.assertEqual(set(study.RANGES), set(study.FEATURE_COLUMNS))
+
+    def test_partial_shift(self):
+        import pandas as pd
+        base = pd.DataFrame(dict(light=[100.0], co2=[450.0]))
+        low = study.shifted(base, ("light",), -50)
+        self.assertEqual(low.light.tolist(), [75])
+        self.assertEqual(low.co2.tolist(), [450])
+        self.assertEqual(base.light.tolist(), [100])
+        self.assertEqual(study.shifted(base, ("co2",), 100).co2.tolist(), [1500])
+        with self.assertRaises(ValueError):
+            study.shifted(base, ("light",), 101)

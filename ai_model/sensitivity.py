@@ -22,3 +22,15 @@ def scenarios():
         for channels in combinations(FEATURE_COLUMNS, size):
             for percent in ((-100, -50, 50, 100) if size < 3 else (-100, 50, 100)):
                 yield channels, percent
+
+
+def shifted(control, channels, percent):
+    if not channels or len(set(channels)) != len(channels) or not set(channels) <= RANGES.keys():
+        raise ValueError("expected distinct sensor names")
+    if type(percent) is not int or not 0 < abs(percent) <= 100:
+        raise ValueError("expected a nonzero integer percentage within bounds")
+    changed = control.copy()
+    for name in channels:
+        target = RANGES[name][int(percent > 0)]
+        changed[name] = control[name] + (target - control[name]) * (abs(percent) / 100)
+    return changed
