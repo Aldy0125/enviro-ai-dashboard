@@ -1,0 +1,6 @@
+case,seed,samples,baseline,flagged,new_flags,cleared,mean_margin_change
+temperature+50 humidity-50,7,241,0,7,7,0,-0.112357
+temperature+50 humidity-50,42,237,0,82,82,0,-0.120249
+temperature+50 humidity-50,123,236,0,52,52,0,-0.097787
+temperature+50 humidity-50,2026,236,1,29,28,0,-0.09866
+temperature+50 humidity-50,17,232,0,82,82,0,-0.109993
