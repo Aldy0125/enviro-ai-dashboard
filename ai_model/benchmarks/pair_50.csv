@@ -4,3 +4,8 @@ temperature+50 humidity-50,42,237,0,82,82,0,-0.120249
 temperature+50 humidity-50,123,236,0,52,52,0,-0.097787
 temperature+50 humidity-50,2026,236,1,29,28,0,-0.09866
 temperature+50 humidity-50,17,232,0,82,82,0,-0.109993
+temperature-50 humidity+50,7,241,0,1,1,0,-0.051011
+temperature-50 humidity+50,42,237,0,3,3,0,-0.043095
+temperature-50 humidity+50,123,236,0,8,8,0,-0.058598
+temperature-50 humidity+50,2026,236,1,4,3,0,-0.054025
+temperature-50 humidity+50,17,232,0,4,4,0,-0.045897
