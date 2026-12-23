@@ -94,3 +94,8 @@ seed,channels,percent,samples,baseline,flagged,new_flags,cleared,mean_margin_cha
 123,temperature+pm25+noise,-100,236,0,236,236,0,-0.16611
 2026,temperature+pm25+noise,-100,236,1,236,235,0,-0.172177
 17,temperature+pm25+noise,-100,232,0,232,232,0,-0.198083
+7,temperature+pm25+noise,50,241,0,31,31,0,-0.152509
+42,temperature+pm25+noise,50,237,0,183,183,0,-0.155872
+123,temperature+pm25+noise,50,236,0,203,203,0,-0.147574
+2026,temperature+pm25+noise,50,236,1,72,71,0,-0.124537
+17,temperature+pm25+noise,50,232,0,212,212,0,-0.157204
