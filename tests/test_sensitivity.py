@@ -27,3 +27,12 @@ class SensitivityTests(unittest.TestCase):
         self.assertLessEqual(len(base), 25)
         self.assertEqual(list(base), list(study.FEATURE_COLUMNS))
         self.assertEqual(model.n_estimators, 3)
+
+    def test_transition_accounting(self):
+        result = study.paired([0, -1, 1, -1], [-1, 0, 1, -1])
+        self.assertEqual(result, dict(samples=4, baseline=2, flagged=2, new_flags=1,
+                                      cleared=1, mean_margin_change=0))
+        with self.assertRaises(ValueError):
+            study.paired([1], [])
+        with self.assertRaises(ValueError):
+            study.paired([1], [float("nan")])

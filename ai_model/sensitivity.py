@@ -44,3 +44,15 @@ def prepare(seed=42, rows=1000, trees=100):
         raise ValueError("no unmodified observations in holdout")
     _, model = train_anomaly_model(frame.iloc[:split], random_state=seed, n_estimators=trees)
     return model, control
+
+
+def paired(before, after):
+    before, after = np.asarray(before), np.asarray(after)
+    if before.ndim != 1 or not before.size or before.shape != after.shape:
+        raise ValueError("expected paired nonempty vectors")
+    if not np.isfinite(before).all() or not np.isfinite(after).all():
+        raise ValueError("expected finite margins")
+    old, new = before < 0, after < 0
+    return {"samples": len(old), "baseline": int(old.sum()), "flagged": int(new.sum()),
+            "new_flags": int((new & ~old).sum()), "cleared": int((old & ~new).sum()),
+            "mean_margin_change": round(float((after - before).mean()), 6)}
