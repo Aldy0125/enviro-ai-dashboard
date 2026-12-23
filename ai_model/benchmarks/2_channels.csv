@@ -84,3 +84,8 @@ seed,channels,percent,samples,baseline,flagged,new_flags,cleared,mean_margin_cha
 123,temperature+noise,-100,236,0,106,106,0,-0.123566
 2026,temperature+noise,-100,236,1,120,119,0,-0.141747
 17,temperature+noise,-100,232,0,232,232,0,-0.166655
+7,temperature+noise,-50,241,0,0,0,0,-0.044682
+42,temperature+noise,-50,237,0,3,3,0,-0.044491
+123,temperature+noise,-50,236,0,13,13,0,-0.054434
+2026,temperature+noise,-50,236,1,5,4,0,-0.050097
+17,temperature+noise,-50,232,0,13,13,0,-0.059896
