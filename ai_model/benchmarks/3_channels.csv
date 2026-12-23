@@ -19,3 +19,8 @@ seed,channels,percent,samples,baseline,flagged,new_flags,cleared,mean_margin_cha
 123,temperature+humidity+co2,-100,236,0,236,236,0,-0.182921
 2026,temperature+humidity+co2,-100,236,1,236,235,0,-0.185352
 17,temperature+humidity+co2,-100,232,0,232,232,0,-0.173408
+7,temperature+humidity+co2,50,241,0,16,16,0,-0.139831
+42,temperature+humidity+co2,50,237,0,130,130,0,-0.14172
+123,temperature+humidity+co2,50,236,0,193,193,0,-0.143935
+2026,temperature+humidity+co2,50,236,1,52,51,0,-0.117913
+17,temperature+humidity+co2,50,232,0,203,203,0,-0.147824
