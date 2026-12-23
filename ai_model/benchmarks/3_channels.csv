@@ -279,3 +279,8 @@ seed,channels,percent,samples,baseline,flagged,new_flags,cleared,mean_margin_cha
 123,pm25+light+noise,50,236,0,178,178,0,-0.141799
 2026,pm25+light+noise,50,236,1,98,97,0,-0.130588
 17,pm25+light+noise,50,232,0,163,163,0,-0.140261
+7,pm25+light+noise,100,241,0,241,241,0,-0.2744
+42,pm25+light+noise,100,237,0,237,237,0,-0.227683
+123,pm25+light+noise,100,236,0,236,236,0,-0.238966
+2026,pm25+light+noise,100,236,1,236,235,0,-0.249224
+17,pm25+light+noise,100,232,0,232,232,0,-0.24781
