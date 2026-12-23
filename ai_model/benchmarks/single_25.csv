@@ -1,0 +1,6 @@
+case,seed,samples,baseline,flagged,new_flags,cleared,mean_margin_change
+temperature-25,7,241,0,0,0,0,-0.004217
+temperature-25,42,237,0,0,0,0,-0.002462
+temperature-25,123,236,0,0,0,0,-0.007445
+temperature-25,2026,236,1,2,1,0,-0.007365
+temperature-25,17,232,0,0,0,0,-0.005351
