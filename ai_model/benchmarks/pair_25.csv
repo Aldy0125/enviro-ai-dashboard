@@ -4,3 +4,8 @@ temperature+25 humidity-25,42,237,0,5,5,0,-0.036589
 temperature+25 humidity-25,123,236,0,3,3,0,-0.024339
 temperature+25 humidity-25,2026,236,1,2,2,1,-0.027399
 temperature+25 humidity-25,17,232,0,5,5,0,-0.026203
+temperature-25 humidity+25,7,241,0,0,0,0,-0.004564
+temperature-25 humidity+25,42,237,0,1,1,0,-0.0012
+temperature-25 humidity+25,123,236,0,0,0,0,-0.011831
+temperature-25 humidity+25,2026,236,1,1,0,0,-0.006514
+temperature-25 humidity+25,17,232,0,0,0,0,-0.007668
