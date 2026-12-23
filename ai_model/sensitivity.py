@@ -34,3 +34,13 @@ def shifted(control, channels, percent):
         target = RANGES[name][int(percent > 0)]
         changed[name] = control[name] + (target - control[name]) * (abs(percent) / 100)
     return changed
+
+
+def prepare(seed=42, rows=1000, trees=100):
+    frame, injected = generate_labeled_dataset(rows, seed)
+    split = rows * 3 // 4
+    control = frame.iloc[split:].loc[~injected[split:], list(FEATURE_COLUMNS)].copy()
+    if control.empty:
+        raise ValueError("no unmodified observations in holdout")
+    _, model = train_anomaly_model(frame.iloc[:split], random_state=seed, n_estimators=trees)
+    return model, control

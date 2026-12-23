@@ -20,3 +20,10 @@ class SensitivityTests(unittest.TestCase):
         self.assertEqual(study.shifted(base, ("co2",), 100).co2.tolist(), [1500])
         with self.assertRaises(ValueError):
             study.shifted(base, ("light",), 101)
+
+    def test_holdout(self):
+        model, base = study.prepare(rows=100, trees=3)
+        self.assertGreaterEqual(base.index.min(), 75)
+        self.assertLessEqual(len(base), 25)
+        self.assertEqual(list(base), list(study.FEATURE_COLUMNS))
+        self.assertEqual(model.n_estimators, 3)
