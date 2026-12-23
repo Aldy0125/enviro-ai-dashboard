@@ -34,3 +34,8 @@ temperature+50 light-50,42,237,0,19,19,0,-0.083008
 temperature+50 light-50,123,236,0,16,16,0,-0.072022
 temperature+50 light-50,2026,236,1,3,3,1,-0.059376
 temperature+50 light-50,17,232,0,15,15,0,-0.070711
+temperature-50 light+50,7,241,0,2,2,0,-0.069126
+temperature-50 light+50,42,237,0,6,6,0,-0.05546
+temperature-50 light+50,123,236,0,8,8,0,-0.053512
+temperature-50 light+50,2026,236,1,17,16,0,-0.064336
+temperature-50 light+50,17,232,0,7,7,0,-0.053696
