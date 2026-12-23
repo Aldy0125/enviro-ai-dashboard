@@ -249,3 +249,8 @@ seed,channels,percent,samples,baseline,flagged,new_flags,cleared,mean_margin_cha
 123,co2+light,-50,236,0,4,4,0,-0.018964
 2026,co2+light,-50,236,1,1,1,1,-0.013595
 17,co2+light,-50,232,0,1,1,0,-0.01503
+7,co2+light,50,241,0,5,5,0,-0.107468
+42,co2+light,50,237,0,71,71,0,-0.117742
+123,co2+light,50,236,0,67,67,0,-0.109589
+2026,co2+light,50,236,1,40,39,0,-0.103404
+17,co2+light,50,232,0,143,143,0,-0.132442
