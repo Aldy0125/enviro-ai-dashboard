@@ -56,3 +56,33 @@ def paired(before, after):
     return {"samples": len(old), "baseline": int(old.sum()), "flagged": int(new.sum()),
             "new_flags": int((new & ~old).sum()), "cleared": int((old & ~new).sum()),
             "mean_margin_change": round(float((after - before).mean()), 6)}
+
+
+def evaluate(seed=42, rows=1000, trees=100):
+    import pandas as pd
+
+    model, control = prepare(seed, rows, trees)
+    cases = list(scenarios())
+    blocks = [shifted(control, *case) for case in cases]
+    scores = model.decision_function(pd.concat([control, *blocks], ignore_index=True))
+    baseline, *results = np.split(scores, len(cases) + 1)
+    for (channels, percent), margins in zip(cases, results):
+        yield {"channels": "+".join(channels), "percent": percent, **paired(baseline, margins)}
+
+
+def main():
+    import argparse
+    import csv
+    import sys
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--seed", type=int, default=42)
+    args = parser.parse_args()
+    rows = list(evaluate(seed=args.seed))
+    writer = csv.DictWriter(sys.stdout, fieldnames=list(rows[0]), lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(rows)
+
+
+if __name__ == "__main__":
+    main()

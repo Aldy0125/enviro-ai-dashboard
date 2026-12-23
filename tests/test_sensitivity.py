@@ -36,3 +36,10 @@ class SensitivityTests(unittest.TestCase):
             study.paired([1], [])
         with self.assertRaises(ValueError):
             study.paired([1], [float("nan")])
+
+    def test_batched_results(self):
+        rows = list(study.evaluate(rows=80, trees=4))
+        self.assertEqual(len(rows), 144)
+        for row in rows:
+            self.assertEqual(row["flagged"], row["baseline"] + row["new_flags"] - row["cleared"])
+            self.assertLessEqual(row["flagged"], row["samples"])
