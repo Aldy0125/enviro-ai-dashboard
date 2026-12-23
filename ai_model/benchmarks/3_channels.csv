@@ -64,3 +64,8 @@ seed,channels,percent,samples,baseline,flagged,new_flags,cleared,mean_margin_cha
 123,temperature+pm25+co2,-100,236,0,140,140,0,-0.131642
 2026,temperature+pm25+co2,-100,236,1,131,130,0,-0.144888
 17,temperature+pm25+co2,-100,232,0,225,225,0,-0.151747
+7,temperature+pm25+co2,50,241,0,99,99,0,-0.177281
+42,temperature+pm25+co2,50,237,0,236,236,0,-0.181604
+123,temperature+pm25+co2,50,236,0,236,236,0,-0.162174
+2026,temperature+pm25+co2,50,236,1,207,206,0,-0.160376
+17,temperature+pm25+co2,50,232,0,232,232,0,-0.200132
