@@ -34,3 +34,8 @@ temperature+25 light-25,42,237,0,3,3,0,-0.023792
 temperature+25 light-25,123,236,0,3,3,0,-0.014472
 temperature+25 light-25,2026,236,1,0,0,1,-0.010694
 temperature+25 light-25,17,232,0,1,1,0,-0.011256
+temperature-25 light+25,7,241,0,0,0,0,-0.011967
+temperature-25 light+25,42,237,0,0,0,0,-0.005661
+temperature-25 light+25,123,236,0,1,1,0,-0.009915
+temperature-25 light+25,2026,236,1,3,2,0,-0.012779
+temperature-25 light+25,17,232,0,0,0,0,-0.010935
