@@ -39,3 +39,8 @@ temperature-25 light+25,42,237,0,0,0,0,-0.005661
 temperature-25 light+25,123,236,0,1,1,0,-0.009915
 temperature-25 light+25,2026,236,1,3,2,0,-0.012779
 temperature-25 light+25,17,232,0,0,0,0,-0.010935
+temperature+25 noise-25,7,241,0,0,0,0,-0.026328
+temperature+25 noise-25,42,237,0,1,1,0,-0.026864
+temperature+25 noise-25,123,236,0,2,2,0,-0.015931
+temperature+25 noise-25,2026,236,1,1,1,1,-0.014102
+temperature+25 noise-25,17,232,0,5,5,0,-0.021152
