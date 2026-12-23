@@ -20,3 +20,10 @@ class OpposingTests(unittest.TestCase):
         changed = opposing.apply_case(control, case)
         self.assertEqual(changed.iloc[0].tolist(), [1025, 250])
         self.assertEqual(control.iloc[0].tolist(), [550, 450])
+
+    def test_control_reuse(self):
+        rows = list(opposing.trials(42, rows=100, trees=5))
+        self.assertEqual(len({row["case"] for row in rows}), 102)
+        self.assertEqual(len({(r["samples"], r["baseline"]) for r in rows}), 1)
+        for row in rows:
+            self.assertEqual(row["flagged"], row["baseline"] + row["new_flags"] - row["cleared"])

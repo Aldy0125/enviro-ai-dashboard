@@ -24,3 +24,26 @@ def apply_case(base, case):
     for name, percent in case:
         result = shifted(result, (name,), percent)
     return result
+
+
+def trials(seed, rows=1000, trees=100):
+    model, base = prepare(seed, rows, trees)
+    grid = list(cases())
+    blocks = [base] + [apply_case(base, case) for case in grid]
+    scores = model.decision_function(pd.concat(blocks, ignore_index=True))
+    original, *results = np.split(scores, len(blocks))
+    for case, scores in zip(grid, results):
+        label = " ".join(f"{name}{pct:+d}" for name, pct in case)
+        yield {"case": label, "seed": seed, **paired(original, scores)}
+
+
+def main():
+    runs = [list(trials(seed)) for seed in SEEDS]
+    writer = csv.DictWriter(sys.stdout, fieldnames=list(runs[0][0]), lineterminator="\n")
+    writer.writeheader()
+    for group in zip(*runs):
+        writer.writerows(group)
+
+
+if __name__ == "__main__":
+    main()
