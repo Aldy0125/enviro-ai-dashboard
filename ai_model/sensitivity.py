@@ -1,0 +1,24 @@
+"""Paired synthetic sensor shifts for the Isolation Forest."""
+from itertools import combinations
+
+import numpy as np
+
+from dataset.generate_dataset import generate_labeled_dataset
+from .train_anomaly_model import FEATURE_COLUMNS, train_anomaly_model
+
+# Native units. Bounds follow the generator's clipping policy.
+RANGES = {
+    "temperature": (20, 45),
+    "humidity": (35, 100),
+    "pm25": (5, 180),
+    "co2": (350, 1500),
+    "light": (50, 1000),
+    "noise": (30, 95),
+}
+
+
+def scenarios():
+    for size in (1, 2, 3):
+        for channels in combinations(FEATURE_COLUMNS, size):
+            for percent in ((-100, -50, 50, 100) if size < 3 else (-100, 50, 100)):
+                yield channels, percent
