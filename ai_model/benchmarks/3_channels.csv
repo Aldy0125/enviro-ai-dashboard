@@ -209,3 +209,8 @@ seed,channels,percent,samples,baseline,flagged,new_flags,cleared,mean_margin_cha
 123,humidity+co2+light,100,236,0,236,236,0,-0.217897
 2026,humidity+co2+light,100,236,1,236,235,0,-0.238323
 17,humidity+co2+light,100,232,0,232,232,0,-0.24477
+7,humidity+co2+noise,-100,241,0,147,147,0,-0.189486
+42,humidity+co2+noise,-100,237,0,168,168,0,-0.148738
+123,humidity+co2+noise,-100,236,0,236,236,0,-0.199286
+2026,humidity+co2+noise,-100,236,1,236,235,0,-0.181926
+17,humidity+co2+noise,-100,232,0,232,232,0,-0.19584
