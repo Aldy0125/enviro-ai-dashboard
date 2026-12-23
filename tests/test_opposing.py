@@ -27,3 +27,32 @@ class OpposingTests(unittest.TestCase):
         self.assertEqual(len({(r["samples"], r["baseline"]) for r in rows}), 1)
         for row in rows:
             self.assertEqual(row["flagged"], row["baseline"] + row["new_flags"] - row["cleared"])
+
+    def test_reference_files(self):
+        import csv
+        import math
+        from pathlib import Path
+
+        root = Path(opposing.__file__).parent / "benchmarks"
+        expected = {}
+        for case in opposing.cases():
+            name = " ".join(f"{channel}{pct:+d}" for channel, pct in case)
+            prefix = "pair" if len(case) == 2 else "single"
+            expected[name] = f"{prefix}_{abs(case[0][1])}"
+        seen = set()
+        controls = {}
+        for stem in set(expected.values()):
+            with (root / f"{stem}.csv").open(encoding="utf-8", newline="") as stream:
+                for row in csv.DictReader(stream):
+                    name, seed = row["case"], int(row["seed"])
+                    self.assertEqual(expected[name], stem)
+                    self.assertNotIn((name, seed), seen)
+                    seen.add((name, seed))
+                    n, old, new, up, down = (int(row[k]) for k in
+                        ("samples", "baseline", "flagged", "new_flags", "cleared"))
+                    self.assertEqual(controls.setdefault(seed, (n, old)), (n, old))
+                    self.assertTrue(0 <= old <= n <= 250 and n > 0)
+                    self.assertTrue(0 <= up <= n - old and 0 <= down <= old)
+                    self.assertEqual(old + up - down, new)
+                    self.assertTrue(math.isfinite(float(row["mean_margin_change"])))
+        self.assertEqual(seen, {(name, s) for name in expected for s in opposing.SEEDS})

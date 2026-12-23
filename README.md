@@ -301,6 +301,26 @@ sensor often goes unflagged in this setup. These rates measure model
 sensitivity under synthetic shifts and cannot estimate field accuracy.
 The study never loads or replaces the saved model.
 
+### Opposing sensor shifts
+
+Run `python -m ai_model.opposing` to print 510 paired results. The study
+uses the same five seeds and training protocol as the sensitivity study.
+A case such as `temperature+50 humidity-50` moves temperature halfway to
+its upper bound and humidity halfway to its lower bound. Signs indicate
+direction within each sensor's range, so equal percentages do not imply
+equal physical changes.
+
+The files in `ai_model/benchmarks` group rows by channel count and shift
+magnitude. Each pair is tested in both directions. Counts pool reused
+observations and describe synthetic behavior only.
+
+| Reference file | Flagged | Evaluated |
+| --- | ---: | ---: |
+| single_25.csv | 59 | 14,184 |
+| pair_25.csv | 351 | 35,460 |
+| pair_50.csv | 3,415 | 35,460 |
+| pair_100.csv | 23,343 | 35,460 |
+
 ## Current generated dataset summary
 
 The committed model result contains 1,000 records. The original project run reported approximately 950 normal records and 50 anomalies. Re-training can produce a different split if the dataset or model parameters change.
