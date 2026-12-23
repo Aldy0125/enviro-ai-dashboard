@@ -4,3 +4,8 @@ seed,channels,percent,samples,baseline,flagged,new_flags,cleared,mean_margin_cha
 123,temperature+humidity,-100,236,0,235,235,0,-0.157644
 2026,temperature+humidity,-100,236,1,192,191,0,-0.158796
 17,temperature+humidity,-100,232,0,229,229,0,-0.155017
+7,temperature+humidity,-50,241,0,3,3,0,-0.076274
+42,temperature+humidity,-50,237,0,14,14,0,-0.07598
+123,temperature+humidity,-50,236,0,30,30,0,-0.081567
+2026,temperature+humidity,-50,236,1,33,32,0,-0.089852
+17,temperature+humidity,-50,232,0,21,21,0,-0.074541
