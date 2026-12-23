@@ -39,3 +39,8 @@ temperature-50 light+50,42,237,0,6,6,0,-0.05546
 temperature-50 light+50,123,236,0,8,8,0,-0.053512
 temperature-50 light+50,2026,236,1,17,16,0,-0.064336
 temperature-50 light+50,17,232,0,7,7,0,-0.053696
+temperature+50 noise-50,7,241,0,1,1,0,-0.083002
+temperature+50 noise-50,42,237,0,30,30,0,-0.091438
+temperature+50 noise-50,123,236,0,15,15,0,-0.069126
+temperature+50 noise-50,2026,236,1,9,8,0,-0.066592
+temperature+50 noise-50,17,232,0,38,38,0,-0.093688
