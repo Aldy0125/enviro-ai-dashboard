@@ -69,3 +69,8 @@ seed,channels,percent,samples,baseline,flagged,new_flags,cleared,mean_margin_cha
 123,temperature+light,-50,236,0,9,9,0,-0.047701
 2026,temperature+light,-50,236,1,3,3,1,-0.048331
 17,temperature+light,-50,232,0,2,2,0,-0.029135
+7,temperature+light,50,241,0,3,3,0,-0.096427
+42,temperature+light,50,237,0,30,30,0,-0.09639
+123,temperature+light,50,236,0,21,21,0,-0.080813
+2026,temperature+light,50,236,1,15,14,0,-0.077561
+17,temperature+light,50,232,0,51,51,0,-0.09438
