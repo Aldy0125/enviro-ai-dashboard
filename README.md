@@ -1,4 +1,4 @@
-# Enviro AI Dashboard
+# Enviro AI Dashboard — Pemantauan lingkungan dan deteksi anomali
 
 Dasbor ini membantu saya memeriksa perubahan kondisi lingkungan dari waktu ke waktu. Misalnya, saat kadar PM2.5 meningkat, saya bisa membandingkan grafiknya dengan waktu ketika model menandai anomali.
 
@@ -20,15 +20,23 @@ Program membuat data, membersihkannya, lalu menggunakan Isolation Forest untuk m
 
 Pada percobaan awal, sekitar 950 dari 1.000 catatan tergolong normal dan 50 ditandai sebagai anomali. Hasil dapat berubah jika data atau parameter pelatihan berubah.
 
-## Struktur proyek
+### Mengapa dua label bisa berbeda?
+
+Kolom `environment_condition` membandingkan nilai sensor dengan ambang yang ditentukan program. Kolom `anomaly_label` menunjukkan apakah kombinasi enam pembacaan tampak tidak biasa bagi model. Sebagai contoh, perubahan cahaya dapat memengaruhi prediksi model walaupun cahaya tidak dipakai dalam aturan kondisi lingkungan.
+
+## Berkas utama proyek
 
 ```text
 enviro-ai-dashboard/
 ├── ai_model/
+│   ├── evaluate.py
+│   ├── sensitivity.py
+│   ├── opposing.py
 │   ├── train_anomaly_model.py
 │   ├── anomaly_result.csv
 │   └── isolation_forest_model.pkl
 ├── backend/
+│   ├── analytics.py
 │   └── app.py
 ├── dataset/
 │   ├── generate_dataset.py
