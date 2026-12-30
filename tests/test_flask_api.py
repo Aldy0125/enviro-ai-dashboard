@@ -176,6 +176,42 @@ class FlaskDashboardApiTests(unittest.TestCase):
         frame.to_csv(self.anomaly_path, index=False)
         self.assertEqual(self.client.get("/api/visualization").status_code, 503)
 
+    def test_parseable_timestamps_are_normalized_in_dataset_responses(self):
+        expected = ["2026-01-01 00:00:00", "2026-01-01 00:10:00"]
+        for path, endpoint in (
+            (self.raw_path, "/api/data/raw"),
+            (self.clean_path, "/api/data/clean"),
+            (self.anomaly_path, "/api/visualization"),
+        ):
+            with self.subTest(endpoint=endpoint):
+                frame = pd.read_csv(path)
+                frame["timestamp"] = ["2026-1-1 0:00:00", "2026-01-01 00:10:00"]
+                frame.to_csv(path, index=False)
+                response = self.client.get(endpoint)
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual([row["timestamp"] for row in response.get_json()], expected)
+                # Normalization is in memory; the source capture is preserved.
+                self.assertEqual(pd.read_csv(path).iloc[0]["timestamp"], "2026-1-1 0:00:00")
+
+    def test_nonpadded_timestamps_do_not_split_calendar_buckets(self):
+        frame = pd.read_csv(self.anomaly_path)
+        frame.loc[0, "timestamp"] = "2026-1-1 0:00:00"
+        frame.to_csv(self.anomaly_path, index=False)
+        query = "?start=2026-01-01&end=2026-01-01"
+        summary = self.client.get("/api/summary" + query)
+        self.assertEqual(summary.status_code, 200)
+        self.assertEqual(summary.get_json()["total_data"], 2)
+        daily = self.client.get("/api/daily").get_json()
+        self.assertEqual(daily, [
+            {"date": "2026-01-01", "samples": 2, "anomalies": 1,
+             "anomaly_percent": 50, "peak_pm25": 120},
+        ])
+        hourly = self.client.get("/api/analytics/hourly/temperature").get_json()
+        self.assertEqual(hourly, [
+            {"period": "2026-01-01 00", "samples": 2, "low": 28,
+             "high": 40, "mean": 34},
+        ])
+
     def test_limit(self):
         rows = self.client.get("/api/visualization?limit=1").get_json()
         self.assertEqual([r["temperature"] for r in rows], [40])

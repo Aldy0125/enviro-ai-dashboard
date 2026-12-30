@@ -108,6 +108,9 @@ def create_app(test_config: dict | None = None) -> Flask:
             raise DatasetUnavailable
         if path_key != "RAW_DATA_PATH" and (not stamps.is_monotonic_increasing or stamps.duplicated().any()):
             raise DatasetUnavailable
+        # Filters, calendar buckets, and the frontend use fixed-width timestamps.
+        # Pandas also accepts unpadded fields, so expose a canonical representation.
+        dataframe["timestamp"] = stamps.dt.strftime("%Y-%m-%d %H:%M:%S")
         return dataframe
 
     def records(dataframe: pd.DataFrame):
