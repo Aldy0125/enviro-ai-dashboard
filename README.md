@@ -145,7 +145,7 @@ Empat rute terakhir menerima tanggal awal dan akhir inklusif (`YYYY-MM-DD`), lab
     curl "http://127.0.0.1:5000/api/daily?start=2026-01-01&end=2026-01-03"
     curl "http://127.0.0.1:5000/api/visualization?label=Anomaly&condition=Unsafe&limit=5"
 
-Rentang kosong menghasilkan daftar kosong atau ringkasan dengan jumlah nol dan statistik `null`. Filter tidak dikenal, berulang, atau salah format menghasilkan HTTP 400. Data yang hilang atau tidak valid menghasilkan HTTP 503. API menyajikan waktu sensor dalam format tetap `YYYY-MM-DD HH:MM:SS`, termasuk jika CSV memuat angka bulan, tanggal, atau jam tanpa nol awal yang masih valid. Normalisasi hanya dilakukan di memori; berkas sumber tidak diubah.
+Rentang kosong menghasilkan daftar kosong atau ringkasan dengan jumlah nol dan statistik `null`. Filter tidak dikenal, berulang, atau salah format menghasilkan HTTP 400. Data yang hilang atau tidak valid menghasilkan HTTP 503 dengan kode `dataset_unavailable`. Kolom kategori wajib memiliki nilai yang dikenal: `status` dan `air_quality` hanya menerima `Good`, `Moderate`, atau `Poor`; `environment_condition` menerima `Normal`, `Warning`, atau `Unsafe`; `anomaly_label` menerima `Normal` atau `Anomaly`. Nilai kosong atau kategori lain ditolak agar ringkasan dan filter tidak mengabaikan data secara diam-diam. API menyajikan waktu sensor dalam format tetap `YYYY-MM-DD HH:MM:SS`, termasuk jika CSV memuat angka bulan, tanggal, atau jam tanpa nol awal yang masih valid. Normalisasi hanya dilakukan di memori; berkas sumber tidak diubah.
 
 CORS mengizinkan `http://127.0.0.1:5500` dan `http://localhost:5500`. Untuk mengubah daftar, isi `ENVIRO_CORS_ORIGINS` dengan alamat yang dipisahkan koma. Gunakan `FLASK_DEBUG=1` hanya saat pengembangan lokal.
 

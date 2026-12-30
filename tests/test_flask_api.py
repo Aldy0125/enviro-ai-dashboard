@@ -170,6 +170,40 @@ class FlaskDashboardApiTests(unittest.TestCase):
         frame.to_csv(self.anomaly_path, index=False)
         self.assertEqual(self.client.get("/api/summary").status_code, 503)
 
+    def test_invalid_dataset_categories_return_json_503(self):
+        for path, columns, endpoints in (
+            (self.raw_path, ("status",), ("/api/data/raw",)),
+            (self.clean_path, ("status", "air_quality", "environment_condition"),
+             ("/api/data/clean",)),
+            (self.anomaly_path, ("status", "air_quality", "environment_condition"),
+             ("/api/visualization", "/api/summary?condition=Normal",
+              "/api/analytics/agreement")),
+        ):
+            original = pd.read_csv(path)
+            for column in columns:
+                for invalid in ("Unknown", None):
+                    frame = original.copy()
+                    frame.loc[0, column] = invalid
+                    frame.to_csv(path, index=False)
+                    for endpoint in endpoints:
+                        with self.subTest(path=path.name, column=column, invalid=invalid,
+                                          endpoint=endpoint):
+                            response = self.client.get(endpoint)
+                            self.assertEqual(response.status_code, 503, endpoint)
+                            self.assertEqual(response.get_json()["error"], "dataset_unavailable")
+            original.to_csv(path, index=False)
+
+    def test_valid_dataset_categories_include_intermediate_levels(self):
+        frame = pd.read_csv(self.anomaly_path)
+        frame.loc[0, ["status", "air_quality", "environment_condition"]] = [
+            "Moderate", "Moderate", "Warning",
+        ]
+        frame.to_csv(self.anomaly_path, index=False)
+        response = self.client.get("/api/analytics/agreement")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.get_json()["Warning"]["Normal"], 1)
+        self.assertEqual(sum(sum(row.values()) for row in response.get_json().values()), 2)
+
     def test_bad_timestamp(self):
         frame = pd.read_csv(self.anomaly_path)
         frame.loc[0, "timestamp"] = "2026-02-30 00:00:00"

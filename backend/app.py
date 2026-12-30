@@ -33,6 +33,12 @@ ANOMALY_COLUMNS = {
     "status", "air_quality", "environment_condition", "anomaly_label"
 }
 SUMMARY_NUMERIC_COLUMNS = ("temperature", "humidity", "pm25", "co2", "noise")
+CATEGORY_VALUES = {
+    "status": ("Good", "Moderate", "Poor"),
+    "air_quality": ("Good", "Moderate", "Poor"),
+    "environment_condition": ("Normal", "Warning", "Unsafe"),
+    "anomaly_label": ("Normal", "Anomaly"),
+}
 
 
 class DatasetUnavailable(Exception):
@@ -101,8 +107,10 @@ def create_app(test_config: dict | None = None) -> Flask:
             if not np.isfinite(dataframe[column]).all():
                 app.logger.error("Invalid sensor column: %s", column)
                 raise DatasetUnavailable
-        if "anomaly_label" in required_columns and not dataframe["anomaly_label"].isin(["Normal", "Anomaly"]).all():
-            raise DatasetUnavailable
+        for column, allowed in CATEGORY_VALUES.items():
+            if column in required_columns and not dataframe[column].isin(allowed).all():
+                app.logger.error("Invalid categorical column in %s: %s", path.name, column)
+                raise DatasetUnavailable
         stamps = pd.to_datetime(dataframe["timestamp"], format="%Y-%m-%d %H:%M:%S", errors="coerce")
         if stamps.isna().any():
             raise DatasetUnavailable
@@ -183,12 +191,12 @@ def create_app(test_config: dict | None = None) -> Flask:
         if request.endpoint == "get_anomaly_data":
             label = "Anomaly"
         if label is not None:
-            if label not in ("Normal", "Anomaly"):
+            if label not in CATEGORY_VALUES["anomaly_label"]:
                 raise ValueError("label must be Normal or Anomaly")
             dataframe = dataframe[dataframe["anomaly_label"] == label]
         condition = request.args.get("condition")
         if condition is not None:
-            if condition not in ("Normal", "Warning", "Unsafe"):
+            if condition not in CATEGORY_VALUES["environment_condition"]:
                 raise ValueError("unsupported environment condition")
             dataframe = dataframe[dataframe["environment_condition"] == condition]
         start, end = request.args.get("start"), request.args.get("end")
