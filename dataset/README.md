@@ -22,7 +22,7 @@ Secara bawaan, `generate_dataset.py` menghasilkan 1.000 baris di `raw_data.csv`.
 python dataset/preprocess_data.py
 ```
 
-Skrip `preprocess_data.py` memeriksa kolom wajib dan waktu pencatatan, mengubah pembacaan ke angka, mengisi nilai kosong dengan rata-rata kolom, lalu menghapus duplikat. Hasil di `clean_data.csv` mencakup tanggal, jam, kategori udara, dan kondisi lingkungan. Pembacaan dibulatkan menjadi dua angka desimal.
+Skrip `preprocess_data.py` memeriksa kolom wajib dan waktu pencatatan, mengubah pembacaan ke angka, mengisi nilai kosong dengan rata-rata kolom, lalu menghapus duplikat. Hasil di `clean_data.csv` mencakup tanggal, jam, kategori udara, dan kondisi lingkungan. Pembacaan dibulatkan menjadi dua angka desimal sebelum kategori udara dan kondisi lingkungan dihitung, sehingga label konsisten dengan angka yang tersimpan. Kolom status asli tetap dipertahankan.
 
 ### Aturan pengelompokan dalam simulasi
 

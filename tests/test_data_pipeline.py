@@ -112,6 +112,41 @@ class DatasetPreprocessingTests(unittest.TestCase):
         self.assertEqual(environment_condition(warning), "Warning")
         self.assertEqual(environment_condition(unsafe), "Unsafe")
 
+    def test_derived_categories_match_rounded_measurements(self):
+        base = {
+            "timestamp": "2026-01-01 00:00:00", "temperature": 25,
+            "humidity": 60, "pm25": 20, "co2": 500, "light": 300,
+            "noise": 50, "status": "Good",
+        }
+        cases = [
+            ("pm25", 35.004, "Good", "Normal"),
+            ("pm25", 35.006, "Moderate", "Normal"),
+            ("pm25", 50.004, "Moderate", "Normal"),
+            ("pm25", 75.004, "Moderate", "Warning"),
+            ("pm25", 100.004, "Poor", "Warning"),
+            ("pm25", 100.006, "Poor", "Unsafe"),
+            ("co2", 800.004, "Good", "Normal"),
+            ("co2", 1000.004, "Good", "Warning"),
+            ("temperature", 33.004, "Good", "Normal"),
+            ("temperature", 38.004, "Good", "Warning"),
+            ("noise", 65.004, "Good", "Normal"),
+            ("noise", 80.004, "Good", "Warning"),
+        ]
+        for field, value, air_quality, condition in cases:
+            with self.subTest(field=field, value=value):
+                raw = pd.DataFrame([{**base, field: value}])
+                row = preprocess_dataframe(raw).iloc[0]
+                self.assertEqual(row["air_quality"], air_quality)
+                self.assertEqual(row["environment_condition"], condition)
+                self.assertEqual(row["status"], "Good")
+
+    def test_imputed_values_are_classified_at_saved_precision(self):
+        raw = generate_dataset(num_rows=2)
+        raw["pm25"] = [35.004, None]
+        processed = preprocess_dataframe(raw)
+        self.assertEqual(processed["pm25"].tolist(), [35.0, 35.0])
+        self.assertEqual(processed["air_quality"].tolist(), ["Good", "Good"])
+
     def test_infinite_readings(self):
         raw = generate_dataset(num_rows=10)
         raw.loc[0, "co2"] = float("inf")

@@ -63,13 +63,15 @@ def preprocess_dataframe(raw_dataframe: pd.DataFrame) -> pd.DataFrame:
     if dataframe.empty:
         raise ValueError("dataset contains no records after duplicate removal")
 
+    # Derive categories from the same two-decimal measurements saved in CSV.
+    # Otherwise values close to a threshold may have a contradictory label.
+    for column in NUMERIC_COLUMNS:
+        dataframe[column] = dataframe[column].round(2)
+
     dataframe["date"] = dataframe["timestamp"].dt.date
     dataframe["hour"] = dataframe["timestamp"].dt.hour
     dataframe["air_quality"] = dataframe["pm25"].apply(air_quality_category)
     dataframe["environment_condition"] = dataframe.apply(environment_condition, axis=1)
-
-    for column in NUMERIC_COLUMNS:
-        dataframe[column] = dataframe[column].round(2)
 
     return dataframe
 
