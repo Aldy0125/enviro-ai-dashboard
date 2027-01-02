@@ -107,6 +107,13 @@ def create_app(test_config: dict | None = None) -> Flask:
             if not np.isfinite(dataframe[column]).all():
                 app.logger.error("Invalid sensor column: %s", column)
                 raise DatasetUnavailable
+        # Match the physical bounds enforced by telemetry imports and offline reports.
+        # Noise is intentionally not constrained: negative decibel readings are possible.
+        if (dataframe["temperature"].lt(-273.15).any()
+                or not dataframe["humidity"].between(0, 100).all()
+                or dataframe[["pm25", "co2", "light"]].lt(0).any().any()):
+            app.logger.error("Sensor reading outside physical bounds in %s", path.name)
+            raise DatasetUnavailable
         for column, allowed in CATEGORY_VALUES.items():
             if column in required_columns and not dataframe[column].isin(allowed).all():
                 app.logger.error("Invalid categorical column in %s: %s", path.name, column)

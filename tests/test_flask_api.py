@@ -158,6 +158,47 @@ class FlaskDashboardApiTests(unittest.TestCase):
         )
         self.assertIsNone(response.headers.get("Access-Control-Allow-Origin"))
 
+    def test_out_of_range_sensor_readings_return_json_503(self):
+        for path, endpoints in (
+            (self.raw_path, ("/api/data/raw",)),
+            (self.clean_path, ("/api/data/clean",)),
+            (self.anomaly_path, ("/api/summary", "/api/visualization",
+                                 "/api/analytics/profile/humidity")),
+        ):
+            original = pd.read_csv(path)
+            for channel, invalid in (
+                ("temperature", -273.16), ("humidity", -0.01),
+                ("humidity", 100.01), ("pm25", -0.01),
+                ("co2", -0.01), ("light", -0.01),
+            ):
+                frame = original.copy()
+                frame.loc[0, channel] = invalid
+                frame.to_csv(path, index=False)
+                for endpoint in endpoints:
+                    with self.subTest(endpoint=endpoint, channel=channel, invalid=invalid):
+                        response = self.client.get(endpoint)
+                        self.assertEqual(response.status_code, 503)
+                        self.assertEqual(response.get_json()["error"], "dataset_unavailable")
+            original.to_csv(path, index=False)
+
+    def test_physical_sensor_boundaries_are_accepted(self):
+        for path, endpoint in (
+            (self.raw_path, "/api/data/raw"),
+            (self.clean_path, "/api/data/clean"),
+            (self.anomaly_path, "/api/visualization"),
+        ):
+            frame = pd.read_csv(path)
+            frame.loc[0, ["temperature", "humidity", "pm25", "co2", "light"]] = [
+                -273.15, 0, 0, 0, 0,
+            ]
+            frame.loc[1, "humidity"] = 100
+            frame.to_csv(path, index=False)
+            with self.subTest(endpoint=endpoint):
+                response = self.client.get(endpoint)
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.get_json()[0]["temperature"], -273.15)
+                self.assertEqual(response.get_json()[1]["humidity"], 100)
+
     def test_invalid_light(self):
         frame = pd.read_csv(self.anomaly_path)
         frame.loc[0, "light"] = float("inf")
